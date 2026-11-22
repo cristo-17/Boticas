@@ -3,7 +3,8 @@
   left: 0;
   right: 0;
   bottom: 0;
-  z-index: var(--z-sticky);
+  // Por encima del sheet del carrito (--z-sheet: 50) para que "Más" no quede tapado, debajo de modales (--z-modal: 70).
+  z-index: calc(var(--z-sheet) + 10);
   height: calc(64px + env(safe-area-inset-bottom, 0px));
   padding-bottom: env(safe-area-inset-bottom, 0px);
   background: var(--surface);
@@ -97,6 +98,8 @@ button.bottom-nav__item {
   left: var(--s-3);
   right: var(--s-3);
   bottom: calc(64px + env(safe-area-inset-bottom, 0px) + var(--s-2));
+  max-height: calc(100dvh - 88px - env(safe-area-inset-bottom, 0px));
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   padding: var(--s-2);

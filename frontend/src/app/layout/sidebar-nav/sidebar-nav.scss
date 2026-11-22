@@ -18,6 +18,7 @@
 }
 
 .sidebar-nav__profile {
+  flex: none;
   display: flex;
   align-items: center;
   gap: var(--s-3);
@@ -88,9 +89,13 @@
 }
 
 .sidebar-nav__items {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 4px;
+  padding-right: 2px;
 }
 
 .sidebar-nav__grupo-titulo {
@@ -163,7 +168,8 @@
 }
 
 .sidebar-nav__footer {
-  margin-top: auto;
+  flex: none;
+  margin-top: var(--s-3);
   border-top: 1px solid var(--line);
   padding-top: var(--s-3);
   display: flex;
