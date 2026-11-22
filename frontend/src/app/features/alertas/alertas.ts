@@ -45,6 +45,15 @@ const NIVEL_LABEL: Record<NivelAlerta, string> = {
 };
 
 const TAMANO_PAGINA = 20;
+const CLAVE_TENDENCIA_COLAPSADA = 'boticasys.tendenciaColapsada';
+
+function leerTendenciaColapsada(): boolean {
+  try {
+    return typeof localStorage !== 'undefined' && localStorage.getItem(CLAVE_TENDENCIA_COLAPSADA) === 'true';
+  } catch {
+    return false;
+  }
+}
 
 const FORMATO_HORA = new Intl.DateTimeFormat('es-PE', {
   hour: '2-digit',
@@ -103,6 +112,7 @@ export class AlertasScreen implements OnInit, OnDestroy {
   readonly tendencia = this.reporteService.tendencia;
   readonly cargandoTendencia = this.reporteService.cargandoTendencia;
   readonly errorTendencia = this.reporteService.errorTendencia;
+  readonly tendenciaColapsada = signal<boolean>(leerTendenciaColapsada());
 
   readonly paginaActual = signal(0);
   readonly filtroNivel = signal<FiltroAlertaNivel>('todos');
@@ -131,6 +141,16 @@ export class AlertasScreen implements OnInit, OnDestroy {
   readonly ultimaActualizacionTexto = computed(() =>
     FORMATO_HORA_SEGUNDOS.format(this.ultimaActualizacion()),
   );
+
+  alternarTendencia(): void {
+    const siguiente = !this.tendenciaColapsada();
+    this.tendenciaColapsada.set(siguiente);
+    try {
+      localStorage.setItem(CLAVE_TENDENCIA_COLAPSADA, String(siguiente));
+    } catch {
+      // Ignorar si el almacenamiento local no está disponible.
+    }
+  }
 
   // Alertas filtradas reactivamente
   readonly alertasFiltradas = computed(() => {
