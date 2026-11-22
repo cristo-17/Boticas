@@ -72,4 +72,37 @@ describe('SidebarNavComponent — cerrar sesión', () => {
     const titulos = [...el.querySelectorAll('.sidebar-nav__grupo-titulo')].map((n) => n.textContent?.trim());
     expect(titulos).toEqual(['Operación diaria', 'Gestión y reportes']);
   });
+
+  it('alterna el modo compacto y guarda la preferencia en localStorage', async () => {
+    localStorage.removeItem('boticasys.sidebarCompacto');
+    TestBed.configureTestingModule({
+      imports: [SidebarNavComponent],
+      providers: [
+        provideRouter([]),
+        {
+          provide: AuthService,
+          useValue: {
+            usuarioActual: signal({ nombre: 'Rosa Quispe', rol: 'TECNICO', turno: 'Tarde' }),
+            cerrarSesion: () => of(undefined),
+          },
+        },
+        { provide: CajaService, useValue: { cajaActual: signal(null) } },
+        { provide: ConexionService, useValue: { estado: signal('online') } },
+        { provide: AlertaService, useValue: { alertas: signal([]) } },
+      ],
+    });
+    const fixture = TestBed.createComponent(SidebarNavComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.classList.contains('sidebar-nav--compacto')).toBe(false);
+
+    (host.querySelector('.sidebar-nav__toggle') as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    expect(host.classList.contains('sidebar-nav--compacto')).toBe(true);
+    expect(localStorage.getItem('boticasys.sidebarCompacto')).toBe('true');
+    localStorage.removeItem('boticasys.sidebarCompacto');
+  });
 });
