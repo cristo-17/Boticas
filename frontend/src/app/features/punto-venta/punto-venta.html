@@ -20,7 +20,7 @@
     <app-card>
       <div class="pos__card-head">
         <h2 class="pos__section-titulo">Escáner</h2>
-        <span class="pos__section-hint">Cámara o lector USB</span>
+        <span class="pos__section-hint">Cámara, USB · F2 buscar · F4 cobrar</span>
       </div>
 
       <div class="pos__scan-grid">
@@ -35,6 +35,7 @@
           <div>
             <label for="pos-query" class="pos__label">Búsqueda manual</label>
             <input
+              #buscadorInput
               id="pos-query"
               class="bs-field-compact pos__input"
               [value]="query()"

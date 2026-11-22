@@ -119,4 +119,23 @@ describe('CarritoPanelComponent', () => {
       expect(host().querySelector('.carrito-panel__linea-nombre')?.textContent).toContain('Paracetamol');
     });
   });
+
+  it('calcula vuelto o faltante en efectivo y se oculta al elegir otro método', async () => {
+    const input = el().querySelector('#pos-monto-recibido') as HTMLInputElement;
+    expect(input).not.toBeNull();
+
+    input.value = '50';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(el().querySelector('.carrito-panel__vuelto-resultado')?.textContent).toContain('Vuelto S/ 25.00');
+
+    input.value = '20';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(el().querySelector('.carrito-panel__vuelto-resultado')?.textContent).toContain('Falta S/ 5.00');
+
+    fixture.componentInstance.metodoSeleccionado.set('yape');
+    fixture.detectChanges();
+    expect(el().querySelector('#pos-monto-recibido')).toBeNull();
+  });
 });
