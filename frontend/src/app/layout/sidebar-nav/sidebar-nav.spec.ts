@@ -43,4 +43,33 @@ describe('SidebarNavComponent — cerrar sesión', () => {
     expect(cierres).toBe(1);
     expect(navegar).toHaveBeenCalledWith('/login');
   });
+
+  it('muestra el rol activo y agrupa el menú solo cuando hay sección de gestión (ADMINISTRADOR)', async () => {
+    const usuario = signal({ nombre: 'Rosa Quispe', rol: 'TECNICO' as 'TECNICO' | 'ADMINISTRADOR', turno: 'Tarde' });
+    TestBed.configureTestingModule({
+      imports: [SidebarNavComponent],
+      providers: [
+        provideRouter([]),
+        { provide: AuthService, useValue: { usuarioActual: usuario, cerrarSesion: () => of(undefined) } },
+        { provide: CajaService, useValue: { cajaActual: signal(null) } },
+        { provide: ConexionService, useValue: { estado: signal('online') } },
+        { provide: AlertaService, useValue: { alertas: signal([]) } },
+      ],
+    });
+    const fixture = TestBed.createComponent(SidebarNavComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('.sidebar-nav__rol')?.textContent?.trim()).toBe('Técnico');
+    expect(el.querySelectorAll('.sidebar-nav__grupo-titulo').length).toBe(0);
+
+    usuario.set({ nombre: 'Carlos Admin', rol: 'ADMINISTRADOR', turno: 'Mañana' });
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(el.querySelector('.sidebar-nav__rol')?.textContent?.trim()).toBe('Administrador');
+    const titulos = [...el.querySelectorAll('.sidebar-nav__grupo-titulo')].map((n) => n.textContent?.trim());
+    expect(titulos).toEqual(['Operación diaria', 'Gestión y reportes']);
+  });
 });

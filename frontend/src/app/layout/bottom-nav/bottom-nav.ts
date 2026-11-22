@@ -2,8 +2,9 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { filter, map } from 'rxjs/operators';
+import { AlertaService } from '../../core/services/alerta.service';
 import { AuthService } from '../../core/services/auth.service';
-import { navItemsDe, repartirBarraMovil } from '../nav-items';
+import { agruparNavItems, etiquetaRol, navItemsDe, repartirBarraMovil } from '../nav-items';
 
 /** Barra inferior móvil: como mucho 5 accesos; el resto, detrás de "Más". */
 @Component({
@@ -15,11 +16,17 @@ import { navItemsDe, repartirBarraMovil } from '../nav-items';
 })
 export class BottomNavComponent {
   private readonly auth = inject(AuthService);
+  private readonly alertaService = inject(AlertaService, { optional: true });
   private readonly router = inject(Router);
 
-  private readonly reparto = computed(() => repartirBarraMovil(navItemsDe(this.auth.usuarioActual()?.rol)));
+  private readonly usuario = this.auth.usuarioActual;
+  private readonly reparto = computed(() => repartirBarraMovil(navItemsDe(this.usuario()?.rol)));
   readonly barra = computed(() => this.reparto().barra);
   readonly mas = computed(() => this.reparto().mas);
+  readonly gruposMas = computed(() => agruparNavItems(this.mas()));
+  readonly rolEtiqueta = computed(() => etiquetaRol(this.usuario()?.rol));
+  readonly esAdmin = computed(() => this.usuario()?.rol === 'ADMINISTRADOR');
+  readonly cantidadAlertas = computed(() => this.alertaService?.alertas().length ?? 0);
 
   readonly masAbierto = signal(false);
 

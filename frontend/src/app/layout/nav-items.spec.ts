@@ -1,4 +1,4 @@
-import { MAX_ACCESOS_BARRA, NAV_ITEMS, navItemsDe, repartirBarraMovil } from './nav-items';
+import { MAX_ACCESOS_BARRA, NAV_ITEMS, agruparNavItems, etiquetaRol, navItemsDe, repartirBarraMovil } from './nav-items';
 
 /** R17: una pantalla de un solo rol no aparece en el menú del otro. */
 describe('navItemsDe', () => {
@@ -43,5 +43,22 @@ describe('repartirBarraMovil', () => {
   it('un item nuevo sin prioridad (usuarios, reportes, Kardex) cae en "Más"', () => {
     const conNuevo = [...navItemsDe('ADMINISTRADOR'), { path: '/kardex', label: 'Kardex', shortLabel: 'Kardex', icon: 'bi-x' }];
     expect(repartirBarraMovil(conNuevo).mas.map((i) => i.path)).toContain('/kardex');
+  });
+});
+
+describe('etiquetaRol y agruparNavItems', () => {
+  it('devuelve etiqueta legible para cada rol', () => {
+    expect(etiquetaRol('ADMINISTRADOR')).toBe('Administrador');
+    expect(etiquetaRol('TECNICO')).toBe('Técnico');
+    expect(etiquetaRol(undefined)).toBe('Sin rol');
+  });
+
+  it('TECNICO solo tiene grupo Operación diaria; ADMINISTRADOR tiene Operación diaria y Gestión y reportes', () => {
+    const gruposTec = agruparNavItems(navItemsDe('TECNICO'));
+    expect(gruposTec.map((g) => g.id)).toEqual(['operacion']);
+
+    const gruposAdmin = agruparNavItems(navItemsDe('ADMINISTRADOR'));
+    expect(gruposAdmin.map((g) => g.id)).toEqual(['operacion', 'gestion']);
+    expect(gruposAdmin[1].items.map((i) => i.path)).toContain('/catalogo');
   });
 });

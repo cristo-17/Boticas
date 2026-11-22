@@ -5,7 +5,7 @@ import { AlertaService } from '../../core/services/alerta.service';
 import { AuthService } from '../../core/services/auth.service';
 import { CajaService } from '../../core/services/caja.service';
 import { ConexionService } from '../../core/services/conexion.service';
-import { navItemsDe } from '../nav-items';
+import { agruparNavItems, etiquetaRol, navItemsDe } from '../nav-items';
 
 const ETIQUETAS_CONEXION = {
   online: 'En línea',
@@ -28,6 +28,9 @@ export class SidebarNavComponent {
 
   readonly usuario = this.auth.usuarioActual;
   readonly navItems = computed(() => navItemsDe(this.usuario()?.rol));
+  readonly gruposNav = computed(() => agruparNavItems(this.navItems()));
+  readonly rolEtiqueta = computed(() => etiquetaRol(this.usuario()?.rol));
+  readonly esAdmin = computed(() => this.usuario()?.rol === 'ADMINISTRADOR');
   readonly cajaActual = this.caja.cajaActual;
   readonly estadoConexion = this.conexion.estado;
   readonly etiquetaConexion = computed(() => ETIQUETAS_CONEXION[this.estadoConexion()]);

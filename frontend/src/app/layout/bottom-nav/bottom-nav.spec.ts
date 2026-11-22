@@ -3,6 +3,7 @@ import { Component, signal } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { BottomNavComponent } from './bottom-nav';
 import { AuthService } from '../../core/services/auth.service';
+import { AlertaService } from '../../core/services/alerta.service';
 import { Rol, Usuario } from '../../core/models/usuario.model';
 
 @Component({ template: '' })
@@ -10,15 +11,21 @@ class PantallaVacia {}
 
 describe('BottomNavComponent', () => {
   const usuario = signal<Usuario | null>(null);
+  const alertas = signal<unknown[]>([]);
 
   function conRol(rol: Rol): void {
     usuario.set({ id: 1, nombre: 'X', usuario: 'x', rol, turno: 'Tarde', boticaNombre: 'B', boticaDireccion: 'D' });
   }
 
   beforeEach(() => {
+    alertas.set([]);
     TestBed.configureTestingModule({
       imports: [BottomNavComponent],
-      providers: [provideRouter([{ path: '**', component: PantallaVacia }]), { provide: AuthService, useValue: { usuarioActual: usuario } }],
+      providers: [
+        provideRouter([{ path: '**', component: PantallaVacia }]),
+        { provide: AuthService, useValue: { usuarioActual: usuario } },
+        { provide: AlertaService, useValue: { alertas } },
+      ],
     });
   });
 
@@ -69,5 +76,14 @@ describe('BottomNavComponent', () => {
     (accesos[4] as HTMLButtonElement).click();
     fixture.detectChanges();
     expect(el.querySelector('#bottom-nav-mas')?.textContent).not.toContain('Catálogo');
+    expect(el.querySelector('.bottom-nav__mas-rol')?.textContent?.trim()).toBe('Técnico');
+  });
+
+  it('muestra el badge de alertas en la barra inferior cuando hay alertas pendientes', () => {
+    conRol('TECNICO');
+    alertas.set([{ id: '1' }, { id: '2' }, { id: '3' }]);
+    const fixture = crear();
+    const badge = (fixture.nativeElement as HTMLElement).querySelector('.bottom-nav__badge');
+    expect(badge?.textContent?.trim()).toBe('3');
   });
 });
