@@ -1,21 +1,21 @@
 :host {
   flex: none;
-  width: 224px;
+  width: 228px;
   position: sticky;
-  top: 61px;
-  height: calc(100vh - 61px);
-  height: calc(100dvh - 61px);
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
   background: var(--verde-700);
   color: #fff;
   display: flex;
   flex-direction: column;
-  padding: var(--s-3);
+  padding: 0 var(--s-3) var(--s-3);
   transition: width var(--t-base);
 }
 
 :host(.sidebar-nav--compacto) {
   width: 72px;
-  padding: var(--s-3) var(--s-2);
+  padding: 0 var(--s-2) var(--s-3);
 }
 
 @media (max-width: 1023.98px) {
@@ -26,21 +26,36 @@
 
 .sidebar-nav__head {
   flex: none;
+  height: 56px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--s-2);
-  padding: 0 var(--s-2) var(--s-2);
-  margin-bottom: var(--s-2);
+  padding: 0 var(--s-1);
+  margin-bottom: var(--s-3);
   border-bottom: 1px solid rgba(255, 255, 255, 0.14);
 }
 
-.sidebar-nav__head-titulo {
-  font-size: 11px;
+.sidebar-nav__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-width: 0;
+}
+
+.sidebar-nav__logo {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+
+.sidebar-nav__brand-name {
+  font-size: 16px;
   font-weight: var(--fw-black);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: rgba(255, 255, 255, 0.65);
+  letter-spacing: -0.01em;
+  color: #fff;
+  white-space: nowrap;
 }
 
 .sidebar-nav__toggle {
@@ -241,10 +256,10 @@
 :host(.sidebar-nav--compacto) {
   .sidebar-nav__head {
     justify-content: center;
-    padding: 0 0 var(--s-2);
+    padding: 0;
   }
 
-  .sidebar-nav__head-titulo,
+  .sidebar-nav__brand,
   .sidebar-nav__profile-text,
   .sidebar-nav__grupo-titulo,
   .sidebar-nav__label,

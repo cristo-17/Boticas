@@ -1,4 +1,14 @@
 <div class="app-header">
+  <div class="app-header__sede-desktop">
+    <i class="bi bi-shop app-header__sede-icono" aria-hidden="true"></i>
+    <span class="app-header__sede-texto" [attr.title]="sede()">{{ sede() }}</span>
+    @if (cajaAbierta()) {
+      <span class="app-header__caja-pill">
+        <span class="app-header__caja-dot"></span> Caja abierta
+      </span>
+    }
+  </div>
+
   <div class="app-header__brand">
     <img src="/logo.svg" alt="BoticaSys" class="app-header__logo-img" width="36" height="36" />
     <div class="app-header__texto">
@@ -6,12 +16,6 @@
       <div class="app-header__sede" [attr.title]="sede()">{{ sede() }}</div>
     </div>
   </div>
-
-  @if (cajaAbierta()) {
-    <span class="app-header__caja-pill">
-      <span class="app-header__caja-dot"></span> Caja abierta
-    </span>
-  }
 
   <app-header-notificaciones></app-header-notificaciones>
 

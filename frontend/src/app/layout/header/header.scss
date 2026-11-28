@@ -9,19 +9,42 @@
 
 .app-header {
   width: 100%;
-  padding: var(--s-2) var(--s-4);
-  min-height: 60px;
+  padding: 0 var(--s-5);
+  height: 56px;
   display: flex;
   align-items: center;
   gap: var(--s-3);
   flex-wrap: nowrap;
 }
 
+.app-header__sede-desktop {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin-right: auto;
+  min-width: 0;
+}
+
+.app-header__sede-icono {
+  color: var(--verde-600);
+  font-size: 16px;
+  flex: none;
+}
+
+.app-header__sede-texto {
+  font-size: 14px;
+  font-weight: var(--fw-bold);
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .app-header__caja-pill {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 10px;
+  padding: 3px 10px;
   border-radius: var(--r-pill);
   background: var(--verde-50);
   border: 1px solid var(--verde-100);
@@ -29,6 +52,7 @@
   font-size: 12px;
   font-weight: var(--fw-bold);
   white-space: nowrap;
+  flex: none;
 }
 
 .app-header__caja-dot {
@@ -38,8 +62,9 @@
   background: var(--verde-500);
 }
 
-// En escritorio (>= 1024 px) "Cerrar sesión" vive en el sidebar para no duplicar.
+// En escritorio (>= 1024 px) el logo vive en el sidebar full-height y la ubicación en .app-header__sede-desktop.
 @media (min-width: 1024px) {
+  .app-header__brand,
   .app-header__salir-texto,
   .app-header__salir-icono {
     display: none;
@@ -98,10 +123,11 @@
     flex-wrap: nowrap;
     gap: var(--s-2);
     padding: var(--s-2) var(--s-3);
+    height: auto;
     min-height: 54px;
   }
 
-  .app-header__caja-pill {
+  .app-header__sede-desktop {
     display: none;
   }
 
