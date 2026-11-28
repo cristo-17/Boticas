@@ -56,6 +56,8 @@ export class LoginScreen {
   readonly iniciando = signal(false);
   readonly errorLogin = signal<string | null>(null);
   readonly cuentaBloqueada = signal(false);
+  readonly sacudirError = signal(false);
+  readonly avisoRecuperacion = signal(false);
 
   seleccionarTurno(turno: Turno): void {
     this.form.controls.turno.setValue(turno);
@@ -67,6 +69,7 @@ export class LoginScreen {
 
     this.errorLogin.set(null);
     this.cuentaBloqueada.set(false);
+    this.sacudirError.set(false);
     this.iniciando.set(true);
     const { usuario, password, turno } = this.form.getRawValue();
     this.auth.iniciarSesion({ usuario, password, turno }).subscribe({
@@ -79,6 +82,7 @@ export class LoginScreen {
         const codigo = err.traducido?.codigo ?? null;
         this.cuentaBloqueada.set(codigo === 'CUENTA_BLOQUEADA');
         this.errorLogin.set(err.traducido?.mensaje ?? 'Usuario o contraseña incorrectos.');
+        setTimeout(() => this.sacudirError.set(true));
       },
     });
   }

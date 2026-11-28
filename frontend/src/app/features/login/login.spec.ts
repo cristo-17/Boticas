@@ -84,4 +84,16 @@ describe('LoginScreen (DIF-01)', () => {
     expect(banner).toContain('Ocurrió un error inesperado');
     expect(banner).not.toContain('contraseña');
   });
+
+  it('el botón "Olvidé mi contraseña" muestra el aviso de recuperación con el administrador', () => {
+    const fixture = TestBed.createComponent(LoginScreen);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+
+    expect(el.querySelector('.login__aviso-recuperacion')).toBeNull();
+    (el.querySelector('.login__olvide') as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    expect(el.querySelector('.login__aviso-recuperacion')?.textContent).toContain('administrador');
+  });
 });

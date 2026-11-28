@@ -76,6 +76,23 @@
   padding: var(--s-3) var(--s-4);
 }
 
+.login__error-banner--sacudir {
+  animation: bs-login-sacudir 280ms ease;
+}
+
+@keyframes bs-login-sacudir {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-5px);
+  }
+  75% {
+    transform: translateX(5px);
+  }
+}
+
 .login__error-titulo {
   font-size: 15px;
   font-weight: var(--fw-black);
@@ -146,6 +163,32 @@
 .login__demo {
   color: var(--muted);
   font-weight: var(--fw-medium);
+}
+
+.login__olvide {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--azul-500);
+  font: inherit;
+  font-weight: var(--fw-bold);
+  cursor: pointer;
+}
+
+.login__olvide:hover {
+  color: var(--azul-600);
+  text-decoration: underline;
+}
+
+.login__aviso-recuperacion {
+  margin: 0;
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-sm);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: var(--fw-medium);
+  color: var(--ink-2);
 }
 
 .login__conn {
