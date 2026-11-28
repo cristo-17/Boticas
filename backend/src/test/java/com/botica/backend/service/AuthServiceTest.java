@@ -79,6 +79,20 @@ class AuthServiceTest {
     }
 
     @Test
+    void login_conEspaciosEnUsuario_normalizaAntesDeBuscar() {
+        AuthService service = new AuthService(usuarioDao, passwordEncoder, jwtUtil, fechaNegocio);
+        Usuario usuario = usuarioDePrueba();
+        when(usuarioDao.buscarPorUsuario("rosa.quispe")).thenReturn(Optional.of(usuario));
+        when(passwordEncoder.matches("tecnico123", usuario.getPasswordHash())).thenReturn(true);
+        when(jwtUtil.generar(any())).thenReturn("token-firmado");
+
+        LoginResponse respuesta = service.login(new CredencialesLoginRequest("  rosa.quispe  ", "tecnico123", "Tarde"));
+
+        assertThat(respuesta.token()).isEqualTo("token-firmado");
+        verify(usuarioDao).buscarPorUsuario("rosa.quispe");
+    }
+
+    @Test
     void login_conUsuarioInexistente_lanzaCredencialesInvalidas_sinLlamarAlPasswordEncoder() {
         AuthService service = new AuthService(usuarioDao, passwordEncoder, jwtUtil, fechaNegocio);
         when(usuarioDao.buscarPorUsuario("nadie")).thenReturn(Optional.empty());
