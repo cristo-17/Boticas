@@ -62,15 +62,6 @@
   background: var(--verde-500);
 }
 
-// En escritorio (>= 1024 px) el logo vive en el sidebar full-height y la ubicación en .app-header__sede-desktop.
-@media (min-width: 1024px) {
-  .app-header__brand,
-  .app-header__salir-texto,
-  .app-header__salir-icono {
-    display: none;
-  }
-}
-
 .app-header__brand {
   display: flex;
   align-items: center;
@@ -114,6 +105,15 @@
 
 .app-header__salir-icono {
   display: none;
+}
+
+// Al final después de .app-header__brand para que no lo pise por orden de cascada.
+@media (min-width: 1024px) {
+  .app-header__brand,
+  .app-header__salir-texto,
+  .app-header__salir-icono {
+    display: none;
+  }
 }
 
 // Móvil y tablet (E2): una sola fila. Logo, sede recortada con "…", campana, punto de
