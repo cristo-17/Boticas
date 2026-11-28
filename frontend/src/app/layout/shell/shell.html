@@ -1,21 +1,18 @@
-<div class="shell-layout">
+<app-header></app-header>
+
+<app-conn-status
+  mode="banner"
+  [state]="estadoConexion()"
+  [message]="mensajeBanner()"
+></app-conn-status>
+
+<app-error-banner [mensaje]="errorConfig()" class="shell-aviso-config"></app-error-banner>
+
+<div class="shell-body">
   <app-sidebar-nav></app-sidebar-nav>
-
-  <div class="shell-main">
-    <app-header></app-header>
-
-    <app-conn-status
-      mode="banner"
-      [state]="estadoConexion()"
-      [message]="mensajeBanner()"
-    ></app-conn-status>
-
-    <app-error-banner [mensaje]="errorConfig()" class="shell-aviso-config"></app-error-banner>
-
-    <main class="shell-content">
-      <router-outlet></router-outlet>
-    </main>
-  </div>
+  <main class="shell-content">
+    <router-outlet></router-outlet>
+  </main>
 </div>
 
 <app-bottom-nav></app-bottom-nav>

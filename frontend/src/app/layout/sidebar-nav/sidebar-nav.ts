@@ -1,10 +1,8 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
-import { ButtonComponent } from '../../shared/components/button/button';
 import { AlertaService } from '../../core/services/alerta.service';
 import { AuthService } from '../../core/services/auth.service';
 import { CajaService } from '../../core/services/caja.service';
-import { textoSede } from '../../core/utils/sede.util';
 import { agruparNavItems, etiquetaRol, navItemsDe } from '../nav-items';
 
 const CLAVE_COMPACTO = 'boticasys.sidebarCompacto';
@@ -19,7 +17,7 @@ function leerCompacto(): boolean {
 
 @Component({
   selector: 'app-sidebar-nav',
-  imports: [RouterLink, RouterLinkActive, ButtonComponent],
+  imports: [RouterLink, RouterLinkActive],
   templateUrl: './sidebar-nav.html',
   styleUrl: './sidebar-nav.scss',
   host: { '[class.sidebar-nav--compacto]': 'compacto()' },
@@ -36,10 +34,6 @@ export class SidebarNavComponent {
   readonly gruposNav = computed(() => agruparNavItems(this.navItems()));
   readonly rolEtiqueta = computed(() => etiquetaRol(this.usuario()?.rol));
   readonly esAdmin = computed(() => this.usuario()?.rol === 'ADMINISTRADOR');
-  readonly sede = computed(() => {
-    const u = this.usuario();
-    return u ? textoSede(u.boticaNombre, u.boticaDireccion) : 'Sin sesión';
-  });
   readonly cajaActual = this.caja.cajaActual;
   readonly cantidadAlertas = computed(() => this.alertaService.alertas().length);
 

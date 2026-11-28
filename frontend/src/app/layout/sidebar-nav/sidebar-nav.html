@@ -1,9 +1,5 @@
-<div class="sidebar-nav__brand">
-  <img src="/logo.svg" alt="BoticaSys" class="sidebar-nav__logo" width="32" height="32" />
-  <div class="sidebar-nav__brand-text">
-    <div class="sidebar-nav__brand-name">BoticaSys</div>
-    <div class="sidebar-nav__sede" [attr.title]="sede()">{{ sede() }}</div>
-  </div>
+<div class="sidebar-nav__head">
+  <span class="sidebar-nav__head-titulo">Navegación</span>
   <button
     type="button"
     class="sidebar-nav__toggle"
@@ -12,7 +8,7 @@
     [attr.aria-expanded]="!compacto()"
     (click)="alternarCompacto()"
   >
-    <i class="bi" [class]="compacto() ? 'bi-chevron-bar-right' : 'bi-chevron-bar-left'" aria-hidden="true"></i>
+    <i class="bi" [class]="compacto() ? 'bi-chevron-right' : 'bi-chevron-left'" aria-hidden="true"></i>
   </button>
 </div>
 
@@ -54,17 +50,14 @@
       }
     </div>
   </div>
-  <app-button
-    variant="secondary"
-    [block]="!compacto()"
-    [icon]="compacto()"
-    [ariaLabel]="'Cerrar sesión'"
-    (clicked)="cerrarSesion()"
+  <button
+    type="button"
+    class="sidebar-nav__salir"
+    aria-label="Cerrar sesión"
+    [attr.title]="compacto() ? 'Cerrar sesión' : null"
+    (click)="cerrarSesion()"
   >
-    @if (compacto()) {
-      <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
-    } @else {
-      Cerrar sesión
-    }
-  </app-button>
+    <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+    <span class="sidebar-nav__salir-texto">Cerrar sesión</span>
+  </button>
 </div>
