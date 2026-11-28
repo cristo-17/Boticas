@@ -3,7 +3,8 @@
   left: 0;
   right: 0;
   bottom: 0;
-  z-index: var(--z-sticky);
+  // Por encima del sheet del carrito (--z-sheet: 50) para que "Más" no quede tapado, debajo de modales (--z-modal: 70).
+  z-index: calc(var(--z-sheet) + 10);
   height: calc(64px + env(safe-area-inset-bottom, 0px));
   padding-bottom: env(safe-area-inset-bottom, 0px);
   background: var(--surface);
@@ -22,6 +23,7 @@
 }
 
 .bottom-nav__item {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -37,6 +39,22 @@
   transition: all var(--t-fast);
   user-select: none;
   -webkit-tap-highlight-color: transparent;
+}
+
+.bottom-nav__badge {
+  position: absolute;
+  top: 4px;
+  right: calc(50% - 20px);
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: var(--r-pill);
+  background: var(--rojo-500);
+  color: #fff;
+  font-size: 10px;
+  font-weight: var(--fw-black);
+  line-height: 16px;
+  text-align: center;
 }
 
 .bottom-nav__item--active {
@@ -80,6 +98,8 @@ button.bottom-nav__item {
   left: var(--s-3);
   right: var(--s-3);
   bottom: calc(64px + env(safe-area-inset-bottom, 0px) + var(--s-2));
+  max-height: calc(100dvh - 88px - env(safe-area-inset-bottom, 0px));
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   padding: var(--s-2);
@@ -87,6 +107,44 @@ button.bottom-nav__item {
   border: 1px solid var(--line);
   border-radius: 12px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+.bottom-nav__mas-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  padding: var(--s-1) var(--s-3) var(--s-2);
+  border-bottom: 1px solid var(--line);
+  margin-bottom: var(--s-1);
+  font-size: 12px;
+  font-weight: var(--fw-bold);
+  color: var(--muted);
+}
+
+.bottom-nav__mas-rol {
+  padding: 2px 8px;
+  border-radius: var(--r-pill);
+  background: var(--verde-50);
+  border: 1px solid var(--verde-100);
+  color: var(--verde-700);
+  font-size: 11px;
+  font-weight: var(--fw-black);
+}
+
+.bottom-nav__mas-rol--admin {
+  background: var(--azul-50);
+  border-color: var(--azul-100);
+  color: var(--azul-600);
+}
+
+.bottom-nav__mas-grupo {
+  padding: var(--s-2) var(--s-3) 2px;
+  font-size: 11px;
+  font-weight: var(--fw-black);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
 }
 
 .bottom-nav__mas-item {

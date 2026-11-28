@@ -1,36 +1,67 @@
 <div class="sidebar-nav__profile">
-  <div class="sidebar-nav__avatar">{{ iniciales() || '—' }}</div>
+  <div class="sidebar-nav__avatar" [attr.title]="compacto() ? (usuario()?.nombre ?? 'Sin sesión') + ' · ' + rolEtiqueta() : null">
+    {{ iniciales() || '—' }}
+  </div>
   <div class="sidebar-nav__profile-text">
     <div class="sidebar-nav__name">{{ usuario()?.nombre ?? 'Sin sesión' }}</div>
-    <div class="sidebar-nav__turno">Turno {{ (usuario()?.turno ?? '').toLowerCase() }}</div>
+    <div class="sidebar-nav__meta">
+      <span class="sidebar-nav__rol" [class.sidebar-nav__rol--admin]="esAdmin()">{{ rolEtiqueta() }}</span>
+      <span class="sidebar-nav__turno">Turno {{ (usuario()?.turno ?? '').toLowerCase() }}</span>
+    </div>
   </div>
+  <button
+    type="button"
+    class="sidebar-nav__toggle"
+    [attr.aria-label]="compacto() ? 'Expandir menú lateral' : 'Compactar menú lateral'"
+    [attr.title]="compacto() ? 'Expandir menú' : 'Compactar menú'"
+    [attr.aria-expanded]="!compacto()"
+    (click)="alternarCompacto()"
+  >
+    <i class="bi" [class]="compacto() ? 'bi-chevron-bar-right' : 'bi-chevron-bar-left'" aria-hidden="true"></i>
+  </button>
 </div>
 
 <div class="sidebar-nav__items">
-  @for (item of navItems(); track item.path) {
-    <a
-      [routerLink]="item.path"
-      routerLinkActive="sidebar-nav__item--active"
-      class="sidebar-nav__item"
-    >
-      <i class="bi" [class]="item.icon + ' sidebar-nav__icon'"></i>
-      <span class="sidebar-nav__label">{{ item.label }}</span>
-      @if (item.path === '/alertas' && cantidadAlertas() > 0) {
-        <span class="sidebar-nav__badge num">{{ cantidadAlertas() }}</span>
-      }
-    </a>
+  @for (grupo of gruposNav(); track grupo.id) {
+    @if (gruposNav().length > 1) {
+      <div class="sidebar-nav__grupo-titulo">{{ grupo.titulo }}</div>
+    }
+    @for (item of grupo.items; track item.path) {
+      <a
+        [routerLink]="item.path"
+        routerLinkActive="sidebar-nav__item--active"
+        class="sidebar-nav__item"
+        [attr.title]="compacto() ? item.label : null"
+      >
+        <i class="bi" [class]="item.icon + ' sidebar-nav__icon'"></i>
+        <span class="sidebar-nav__label">{{ item.label }}</span>
+        @if (item.path === '/alertas' && cantidadAlertas() > 0) {
+          <span class="sidebar-nav__badge num">{{ cantidadAlertas() }}</span>
+        }
+      </a>
+    }
   }
 </div>
 
 <div class="sidebar-nav__footer">
-  <div class="sidebar-nav__conn">
+  <div class="sidebar-nav__conn" [attr.title]="compacto() ? etiquetaConexion() : null">
     <span class="sidebar-nav__conn-dot" [attr.data-estado]="estadoConexion()"></span>
-    {{ etiquetaConexion() }}
+    <span class="sidebar-nav__conn-label">{{ etiquetaConexion() }}</span>
   </div>
   @if (cajaActual()?.abierta && horaApertura()) {
     <div class="sidebar-nav__caja">Caja abierta desde {{ horaApertura() }}</div>
   }
-  <app-button variant="secondary" [block]="true" (clicked)="cerrarSesion()"
-    >Cerrar sesión</app-button
+  <app-button
+    variant="secondary"
+    [block]="!compacto()"
+    [icon]="compacto()"
+    [ariaLabel]="'Cerrar sesión'"
+    (clicked)="cerrarSesion()"
   >
+    @if (compacto()) {
+      <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+    } @else {
+      Cerrar sesión
+    }
+  </app-button>
 </div>

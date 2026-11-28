@@ -175,7 +175,34 @@ describe('AlertasScreen — gráfico de 7 días por rol (Tarea 18, Bloque C)', (
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('[data-testid="tendencia-7-dias"]')).toBeNull();
     expect(el.querySelector('app-grafico-resultados')).toBeNull();
+    expect(el.querySelector('[data-testid="accesos-tecnico"]')).not.toBeNull();
     expect(el.textContent ?? '').not.toContain('S/');
+    verificar(http);
+    fixture.destroy();
+  });
+
+  it('ADMINISTRADOR: puede colapsar y expandir el gráfico de 7 días', () => {
+    localStorage.removeItem('boticasys.tendenciaColapsada');
+    const { http, fixture } = montar('ADMINISTRADOR');
+    flushDashboard(http, 120);
+    http.expectOne((r) => r.url === `${API_URL}/reportes/resultados`).flush({
+      desde: '2026-10-08',
+      hasta: '2026-10-14',
+      agrupar: 'dia',
+      nota: '',
+      filas: [],
+      totales: { ventas: 0, costoVentas: 0, margenBruto: 0, mermasCosto: 0, egresos: 0, gastos: 0, resultado: 0 },
+    });
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('[data-testid="tendencia-7-dias"]')).not.toBeNull();
+    (el.querySelector('.alertas__tendencia-toggle') as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    expect(el.querySelector('[data-testid="tendencia-7-dias"]')).toBeNull();
+    expect(localStorage.getItem('boticasys.tendenciaColapsada')).toBe('true');
+    localStorage.removeItem('boticasys.tendenciaColapsada');
     verificar(http);
     fixture.destroy();
   });

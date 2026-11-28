@@ -385,3 +385,55 @@ $movil: 1023.98px;
   display: block;
   margin-bottom: var(--s-2);
 }
+
+.carrito-panel__vuelto {
+  margin-top: var(--s-3);
+  padding-top: var(--s-2);
+  border-top: 1px dashed var(--line);
+}
+.carrito-panel__vuelto-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s-2);
+}
+.carrito-panel__vuelto-resultado {
+  font-size: 13px;
+  font-weight: var(--fw-black);
+  color: var(--verde-700);
+}
+.carrito-panel__vuelto-resultado--falta {
+  color: var(--rojo-500);
+}
+.carrito-panel__vuelto-controles {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 6px;
+}
+.carrito-panel__vuelto-input {
+  width: 100%;
+  min-height: 36px;
+  font-size: 15px;
+  font-weight: var(--fw-bold);
+}
+.carrito-panel__billetes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.carrito-panel__billete-btn {
+  flex: 1 1 auto;
+  padding: 4px 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--bg);
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: var(--fw-bold);
+  cursor: pointer;
+}
+.carrito-panel__billete-btn:hover {
+  border-color: var(--verde-500);
+  color: var(--verde-700);
+}

@@ -61,12 +61,30 @@ export class CarritoPanelComponent {
   readonly lineaPendiente = signal<LineaCarrito | null>(null);
   readonly confirmandoVaciar = signal(false);
   readonly metodoSeleccionado = signal<MetodoPago>('efectivo');
+  readonly montoRecibido = signal<string>('');
+  readonly billetesRapidos = [10, 20, 50, 100];
 
   readonly formatearMoneda = formatearMoneda;
   readonly totalLinea = totalLinea;
+  readonly Math = Math;
 
   get vacio(): boolean {
     return this.lineas.length === 0;
+  }
+
+  get vuelto(): number | null {
+    if (this.metodoSeleccionado() !== 'efectivo' || this.vacio || this.montoRecibido().trim() === '') return null;
+    const pagado = Number(this.montoRecibido());
+    if (!Number.isFinite(pagado) || pagado < 0) return null;
+    return Math.round((pagado - this.total) * 100) / 100;
+  }
+
+  fijarMontoRecibido(monto: number): void {
+    this.montoRecibido.set(monto.toFixed(2));
+  }
+
+  onMontoRecibidoInput(event: Event): void {
+    this.montoRecibido.set((event.target as HTMLInputElement).value);
   }
 
   get resumenTexto(): string {
@@ -111,6 +129,7 @@ export class CarritoPanelComponent {
 
   confirmarVaciar(): void {
     this.confirmandoVaciar.set(false);
+    this.montoRecibido.set('');
     this.vaciar.emit();
   }
 }
