@@ -1,13 +1,8 @@
-<div class="sidebar-nav__profile">
-  <div class="sidebar-nav__avatar" [attr.title]="compacto() ? (usuario()?.nombre ?? 'Sin sesión') + ' · ' + rolEtiqueta() : null">
-    {{ iniciales() || '—' }}
-  </div>
-  <div class="sidebar-nav__profile-text">
-    <div class="sidebar-nav__name">{{ usuario()?.nombre ?? 'Sin sesión' }}</div>
-    <div class="sidebar-nav__meta">
-      <span class="sidebar-nav__rol" [class.sidebar-nav__rol--admin]="esAdmin()">{{ rolEtiqueta() }}</span>
-      <span class="sidebar-nav__turno">Turno {{ (usuario()?.turno ?? '').toLowerCase() }}</span>
-    </div>
+<div class="sidebar-nav__brand">
+  <img src="/logo.svg" alt="BoticaSys" class="sidebar-nav__logo" width="32" height="32" />
+  <div class="sidebar-nav__brand-text">
+    <div class="sidebar-nav__brand-name">BoticaSys</div>
+    <div class="sidebar-nav__sede" [attr.title]="sede()">{{ sede() }}</div>
   </div>
   <button
     type="button"
@@ -23,7 +18,7 @@
 
 <div class="sidebar-nav__items">
   @for (grupo of gruposNav(); track grupo.id) {
-    @if (gruposNav().length > 1) {
+    @if (esAdmin()) {
       <div class="sidebar-nav__grupo-titulo">{{ grupo.titulo }}</div>
     }
     @for (item of grupo.items; track item.path) {
@@ -44,13 +39,21 @@
 </div>
 
 <div class="sidebar-nav__footer">
-  <div class="sidebar-nav__conn" [attr.title]="compacto() ? etiquetaConexion() : null">
-    <span class="sidebar-nav__conn-dot" [attr.data-estado]="estadoConexion()"></span>
-    <span class="sidebar-nav__conn-label">{{ etiquetaConexion() }}</span>
+  <div class="sidebar-nav__profile">
+    <div class="sidebar-nav__avatar" [attr.title]="compacto() ? (usuario()?.nombre ?? 'Sin sesión') + ' · ' + rolEtiqueta() : null">
+      {{ iniciales() || '—' }}
+    </div>
+    <div class="sidebar-nav__profile-text">
+      <div class="sidebar-nav__name">{{ usuario()?.nombre ?? 'Sin sesión' }}</div>
+      <div class="sidebar-nav__meta">
+        <span class="sidebar-nav__rol" [class.sidebar-nav__rol--admin]="esAdmin()">{{ rolEtiqueta() }}</span>
+        <span class="sidebar-nav__turno">{{ (usuario()?.turno ?? '').toLowerCase() }}</span>
+      </div>
+      @if (cajaActual()?.abierta && horaApertura()) {
+        <div class="sidebar-nav__caja">Caja desde {{ horaApertura() }}</div>
+      }
+    </div>
   </div>
-  @if (cajaActual()?.abierta && horaApertura()) {
-    <div class="sidebar-nav__caja">Caja abierta desde {{ horaApertura() }}</div>
-  }
   <app-button
     variant="secondary"
     [block]="!compacto()"

@@ -4,14 +4,8 @@ import { ButtonComponent } from '../../shared/components/button/button';
 import { AlertaService } from '../../core/services/alerta.service';
 import { AuthService } from '../../core/services/auth.service';
 import { CajaService } from '../../core/services/caja.service';
-import { ConexionService } from '../../core/services/conexion.service';
+import { textoSede } from '../../core/utils/sede.util';
 import { agruparNavItems, etiquetaRol, navItemsDe } from '../nav-items';
-
-const ETIQUETAS_CONEXION = {
-  online: 'En línea',
-  sync: 'Sincronizando',
-  offline: 'Sin conexión',
-} as const;
 
 const CLAVE_COMPACTO = 'boticasys.sidebarCompacto';
 
@@ -33,7 +27,6 @@ function leerCompacto(): boolean {
 export class SidebarNavComponent {
   private readonly auth = inject(AuthService);
   private readonly caja = inject(CajaService);
-  private readonly conexion = inject(ConexionService);
   private readonly alertaService = inject(AlertaService);
   private readonly router = inject(Router);
 
@@ -43,9 +36,11 @@ export class SidebarNavComponent {
   readonly gruposNav = computed(() => agruparNavItems(this.navItems()));
   readonly rolEtiqueta = computed(() => etiquetaRol(this.usuario()?.rol));
   readonly esAdmin = computed(() => this.usuario()?.rol === 'ADMINISTRADOR');
+  readonly sede = computed(() => {
+    const u = this.usuario();
+    return u ? textoSede(u.boticaNombre, u.boticaDireccion) : 'Sin sesión';
+  });
   readonly cajaActual = this.caja.cajaActual;
-  readonly estadoConexion = this.conexion.estado;
-  readonly etiquetaConexion = computed(() => ETIQUETAS_CONEXION[this.estadoConexion()]);
   readonly cantidadAlertas = computed(() => this.alertaService.alertas().length);
 
   readonly iniciales = computed(() => {

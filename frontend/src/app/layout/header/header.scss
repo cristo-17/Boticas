@@ -5,17 +5,63 @@
   display: block;
   background: var(--surface);
   border-bottom: 1px solid var(--line);
-  box-shadow: var(--sh-1);
 }
 
 .app-header {
-  max-width: 1440px;
-  margin: 0 auto;
-  padding: var(--s-3) var(--s-4);
+  padding: var(--s-2) var(--s-5);
+  min-height: 58px;
   display: flex;
   align-items: center;
-  gap: var(--s-4);
-  flex-wrap: wrap;
+  gap: var(--s-3);
+  flex-wrap: nowrap;
+}
+
+.app-header__titulo-desktop {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  margin-right: auto;
+  min-width: 0;
+}
+
+.app-header__seccion {
+  font-size: 16px;
+  font-weight: var(--fw-black);
+  color: var(--ink);
+  letter-spacing: -0.01em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-header__caja-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: var(--r-pill);
+  background: var(--verde-50);
+  border: 1px solid var(--verde-100);
+  color: var(--verde-700);
+  font-size: 12px;
+  font-weight: var(--fw-bold);
+  white-space: nowrap;
+}
+
+.app-header__caja-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--verde-500);
+}
+
+// En escritorio (>= 1024 px) la marca y "Cerrar sesión" viven en el sidebar full-height (Opción A).
+@media (min-width: 1024px) {
+  .app-header__brand,
+  .app-header__salir-texto,
+  .app-header__salir-icono {
+    display: none;
+  }
 }
 
 .app-header__brand {
@@ -70,6 +116,11 @@
     flex-wrap: nowrap;
     gap: var(--s-2);
     padding: var(--s-2) var(--s-3);
+    min-height: 54px;
+  }
+
+  .app-header__titulo-desktop {
+    display: none;
   }
 
   .app-header__brand {

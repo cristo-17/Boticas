@@ -1,4 +1,13 @@
 <div class="app-header">
+  <div class="app-header__titulo-desktop">
+    <span class="app-header__seccion">{{ tituloActual() }}</span>
+    @if (cajaAbierta()) {
+      <span class="app-header__caja-pill">
+        <span class="app-header__caja-dot"></span> Caja abierta
+      </span>
+    }
+  </div>
+
   <div class="app-header__brand">
     <img src="/logo.svg" alt="BoticaSys" class="app-header__logo-img" width="38" height="38" />
     <div class="app-header__texto">

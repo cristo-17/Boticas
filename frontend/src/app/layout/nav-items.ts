@@ -1,6 +1,6 @@
 import { Rol } from '../core/models/usuario.model';
 
-export type NavGroup = 'operacion' | 'gestion';
+export type NavGroup = 'operacion' | 'inventario' | 'control';
 
 export interface NavItem {
   path: string;
@@ -19,8 +19,9 @@ export interface GrupoNav {
 }
 
 const TITULOS_GRUPO: Record<NavGroup, string> = {
-  operacion: 'Operación diaria',
-  gestion: 'Gestión y reportes',
+  operacion: 'Operación',
+  inventario: 'Inventario',
+  control: 'Control',
 };
 
 /** Etiqueta legible del rol activo para mostrar en cabecera, sidebar y menú móvil. */
@@ -34,16 +35,16 @@ export function etiquetaRol(rol: Rol | undefined): string {
 export const NAV_ITEMS: NavItem[] = [
   { path: '/alertas', label: 'Dashboard', shortLabel: 'Dashboard', icon: 'bi-speedometer2', grupo: 'operacion' },
   { path: '/punto-venta', label: 'Punto de venta', shortLabel: 'Vender', icon: 'bi-cart3', grupo: 'operacion' },
-  { path: '/ventas', label: 'Historial ventas', shortLabel: 'Ventas', icon: 'bi-receipt', grupo: 'operacion' },
-  { path: '/inventario', label: 'Inventario / Lotes', shortLabel: 'Stock', icon: 'bi-box-seam', grupo: 'operacion' },
-  { path: '/merma', label: 'Registrar merma', shortLabel: 'Merma', icon: 'bi-trash3', grupo: 'operacion' },
   { path: '/caja', label: 'Caja', shortLabel: 'Caja', icon: 'bi-cash-stack', grupo: 'operacion' },
-  { path: '/catalogo', label: 'Catálogo', shortLabel: 'Catálogo', icon: 'bi-journal-medical', grupo: 'gestion', roles: ['ADMINISTRADOR'] },
-  { path: '/kardex', label: 'Kardex', shortLabel: 'Kardex', icon: 'bi-list-columns-reverse', grupo: 'gestion', roles: ['ADMINISTRADOR'] },
-  { path: '/usuarios', label: 'Usuarios', shortLabel: 'Usuarios', icon: 'bi-people', grupo: 'gestion', roles: ['ADMINISTRADOR'] },
-  { path: '/reportes', label: 'Resultados', shortLabel: 'Resultados', icon: 'bi-bar-chart-line', grupo: 'gestion', roles: ['ADMINISTRADOR'] },
+  { path: '/ventas', label: 'Historial ventas', shortLabel: 'Ventas', icon: 'bi-receipt', grupo: 'operacion' },
+  { path: '/inventario', label: 'Inventario / Lotes', shortLabel: 'Stock', icon: 'bi-box-seam', grupo: 'inventario' },
+  { path: '/merma', label: 'Registrar merma', shortLabel: 'Merma', icon: 'bi-trash3', grupo: 'inventario' },
+  { path: '/catalogo', label: 'Catálogo', shortLabel: 'Catálogo', icon: 'bi-journal-medical', grupo: 'inventario', roles: ['ADMINISTRADOR'] },
+  { path: '/kardex', label: 'Kardex', shortLabel: 'Kardex', icon: 'bi-list-columns-reverse', grupo: 'inventario', roles: ['ADMINISTRADOR'] },
+  { path: '/reportes', label: 'Resultados', shortLabel: 'Resultados', icon: 'bi-bar-chart-line', grupo: 'control', roles: ['ADMINISTRADOR'] },
   // Tarea 22: ventas sin conexión con problemas al llegar (D-E2-7).
-  { path: '/revisiones', label: 'Ventas por revisar', shortLabel: 'Revisar', icon: 'bi-clipboard-check', grupo: 'gestion', roles: ['ADMINISTRADOR'] },
+  { path: '/revisiones', label: 'Ventas por revisar', shortLabel: 'Revisar', icon: 'bi-clipboard-check', grupo: 'control', roles: ['ADMINISTRADOR'] },
+  { path: '/usuarios', label: 'Usuarios', shortLabel: 'Usuarios', icon: 'bi-people', grupo: 'control', roles: ['ADMINISTRADOR'] },
 ];
 
 /** Items que ve ese rol (sin sesión, solo los de todos). */
@@ -51,9 +52,15 @@ export function navItemsDe(rol: Rol | undefined): NavItem[] {
   return NAV_ITEMS.filter((item) => !item.roles || (rol !== undefined && item.roles.includes(rol)));
 }
 
+/** Título de la sección actual para mostrar en la topbar de escritorio. */
+export function tituloRuta(url: string): string {
+  const limpio = url.split('?')[0].split('#')[0];
+  return NAV_ITEMS.find((i) => limpio === i.path || limpio.startsWith(i.path + '/'))?.label ?? 'BoticaSys';
+}
+
 /** Agrupa los items por sección preservando el orden del menú y omitiendo grupos vacíos. */
 export function agruparNavItems(items: NavItem[]): GrupoNav[] {
-  const orden: NavGroup[] = ['operacion', 'gestion'];
+  const orden: NavGroup[] = ['operacion', 'inventario', 'control'];
   return orden
     .map((id) => ({
       id,

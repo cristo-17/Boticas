@@ -70,7 +70,7 @@ describe('SidebarNavComponent — cerrar sesión', () => {
 
     expect(el.querySelector('.sidebar-nav__rol')?.textContent?.trim()).toBe('Administrador');
     const titulos = [...el.querySelectorAll('.sidebar-nav__grupo-titulo')].map((n) => n.textContent?.trim());
-    expect(titulos).toEqual(['Operación diaria', 'Gestión y reportes']);
+    expect(titulos).toEqual(['Operación', 'Inventario', 'Control']);
   });
 
   it('alterna el modo compacto y guarda la preferencia en localStorage', async () => {

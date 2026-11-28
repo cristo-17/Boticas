@@ -1,19 +1,20 @@
 :host {
   flex: none;
-  width: 252px;
+  width: 236px;
   position: sticky;
-  top: 71px;
-  height: calc(100vh - 71px);
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
   background: var(--surface);
   border-right: 1px solid var(--line);
   display: flex;
   flex-direction: column;
-  padding: var(--s-4) var(--s-3);
+  padding: var(--s-3);
   transition: width var(--t-base);
 }
 
 :host(.sidebar-nav--compacto) {
-  width: 76px;
+  width: 72px;
   padding: var(--s-3) var(--s-2);
 }
 
@@ -23,15 +24,52 @@
   }
 }
 
+.sidebar-nav__brand {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-1) var(--s-1) var(--s-3);
+  border-bottom: 1px solid var(--line);
+  margin-bottom: var(--s-3);
+}
+
+.sidebar-nav__logo {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+
+.sidebar-nav__brand-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.sidebar-nav__brand-name {
+  font-size: 16px;
+  font-weight: var(--fw-black);
+  line-height: 1.1;
+  color: var(--ink);
+}
+
+.sidebar-nav__sede {
+  font-size: 11px;
+  font-weight: var(--fw-medium);
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .sidebar-nav__profile {
   flex: none;
   display: flex;
   align-items: center;
-  gap: var(--s-3);
-  padding: var(--s-3);
-  border: 1px solid var(--line);
+  gap: var(--s-2);
+  padding: var(--s-2);
   border-radius: var(--r-md);
-  margin-bottom: var(--s-4);
+  background: var(--bg);
 }
 
 .sidebar-nav__avatar {
@@ -237,18 +275,24 @@
 }
 
 :host(.sidebar-nav--compacto) {
-  .sidebar-nav__profile {
+  .sidebar-nav__brand {
     flex-direction: column;
     gap: var(--s-2);
-    padding: var(--s-2);
+    padding: 0 0 var(--s-2);
   }
 
+  .sidebar-nav__brand-text,
   .sidebar-nav__profile-text,
   .sidebar-nav__grupo-titulo,
   .sidebar-nav__label,
-  .sidebar-nav__conn-label,
   .sidebar-nav__caja {
     display: none;
+  }
+
+  .sidebar-nav__profile {
+    justify-content: center;
+    background: transparent;
+    padding: var(--s-1);
   }
 
   .sidebar-nav__item {
@@ -267,9 +311,5 @@
 
   .sidebar-nav__footer {
     align-items: center;
-  }
-
-  .sidebar-nav__conn {
-    justify-content: center;
   }
 }
