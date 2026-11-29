@@ -48,4 +48,9 @@ export class BottomNavComponent {
   cerrarMas(): void {
     this.masAbierto.set(false);
   }
+
+  cerrarSesion(): void {
+    this.cerrarMas();
+    this.auth.cerrarSesion().subscribe(() => this.router.navigateByUrl('/login'));
+  }
 }

@@ -107,6 +107,13 @@
   display: none;
 }
 
+// En teléfonos (< 768 px) "Cerrar sesión" vive dentro de "Más" para dar aire a la ubicación.
+@media (max-width: 767.98px) {
+  .app-header__salir-icono {
+    display: none;
+  }
+}
+
 // Al final después de .app-header__brand para que no lo pise por orden de cascada.
 @media (min-width: 1024px) {
   .app-header__brand,

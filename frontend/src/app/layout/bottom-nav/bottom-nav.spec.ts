@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { Component, signal } from '@angular/core';
 import { provideRouter } from '@angular/router';
+import { of } from 'rxjs';
 import { BottomNavComponent } from './bottom-nav';
 import { AuthService } from '../../core/services/auth.service';
 import { AlertaService } from '../../core/services/alerta.service';
@@ -12,6 +13,7 @@ class PantallaVacia {}
 describe('BottomNavComponent', () => {
   const usuario = signal<Usuario | null>(null);
   const alertas = signal<unknown[]>([]);
+  let cierres = 0;
 
   function conRol(rol: Rol): void {
     usuario.set({ id: 1, nombre: 'X', usuario: 'x', rol, turno: 'Tarde', boticaNombre: 'B', boticaDireccion: 'D' });
@@ -19,11 +21,12 @@ describe('BottomNavComponent', () => {
 
   beforeEach(() => {
     alertas.set([]);
+    cierres = 0;
     TestBed.configureTestingModule({
       imports: [BottomNavComponent],
       providers: [
         provideRouter([{ path: '**', component: PantallaVacia }]),
-        { provide: AuthService, useValue: { usuarioActual: usuario } },
+        { provide: AuthService, useValue: { usuarioActual: usuario, cerrarSesion: () => (cierres++, of(undefined)) } },
         { provide: AlertaService, useValue: { alertas } },
       ],
     });
@@ -85,5 +88,16 @@ describe('BottomNavComponent', () => {
     const fixture = crear();
     const badge = (fixture.nativeElement as HTMLElement).querySelector('.bottom-nav__badge');
     expect(badge?.textContent?.trim()).toBe('3');
+  });
+
+  it('el botón "Cerrar sesión" dentro de "Más" cierra la sesión', () => {
+    conRol('TECNICO');
+    const fixture = crear();
+    const el = fixture.nativeElement as HTMLElement;
+    (el.querySelectorAll(':scope > .bottom-nav__item')[4] as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    (el.querySelector('.bottom-nav__mas-salir') as HTMLButtonElement).click();
+    expect(cierres).toBe(1);
   });
 });
