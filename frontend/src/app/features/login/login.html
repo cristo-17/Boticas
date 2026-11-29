@@ -17,7 +17,11 @@
 
       <form class="login__form" [formGroup]="form" (ngSubmit)="ingresar()">
         @if (errorLogin(); as mensaje) {
-          <div class="login__error-banner" role="alert">
+          <div
+            class="login__error-banner"
+            [class.login__error-banner--sacudir]="sacudirError()"
+            role="alert"
+          >
             <div class="login__error-titulo">{{ mensaje }}</div>
             <div class="login__error-texto">
               @if (cuentaBloqueada()) {
@@ -75,14 +79,26 @@
         </app-button>
 
         <div class="login__pie">
-          <a href="#recuperar">Olvidé mi contraseña</a>
+          <button
+            type="button"
+            class="login__olvide"
+            (click)="avisoRecuperacion.set(!avisoRecuperacion())"
+          >
+            Olvidé mi contraseña
+          </button>
           @if (esDesarrollo) {
-            <span class="login__demo"
-              >Demo: <span class="num">tecnico123</span> (técnico) ·
-              <span class="num">admin123</span> (administrador)</span
-            >
+            <span class="login__demo">
+              Dev: <span class="num">rosa.quispe</span> / <span class="num">tecnico123</span> ·
+              <span class="num">carlos.mendoza</span> / <span class="num">admin123</span> ·
+              <span class="num">demo_*</span> / <span class="num">demo123</span>
+            </span>
           }
         </div>
+        @if (avisoRecuperacion()) {
+          <p class="login__aviso-recuperacion" role="status">
+            Pide al administrador de tu botica que restablezca tu contraseña desde el módulo Usuarios.
+          </p>
+        }
       </form>
     </div>
 

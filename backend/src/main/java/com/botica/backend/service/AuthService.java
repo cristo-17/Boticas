@@ -47,7 +47,8 @@ public class AuthService {
     }
 
     public LoginResponse login(CredencialesLoginRequest request) {
-        Usuario usuario = usuarioDao.buscarPorUsuario(request.usuario())
+        String nombreUsuario = request.usuario().trim();
+        Usuario usuario = usuarioDao.buscarPorUsuario(nombreUsuario)
                 .orElseThrow(CredencialesInvalidasException::new);
 
         OffsetDateTime ahora = fechaNegocio.ahora();
