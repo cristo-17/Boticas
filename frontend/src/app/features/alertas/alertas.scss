@@ -83,6 +83,12 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--s-3);
 }
+@media (max-width: 479.98px) {
+  .alertas__kpis {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-2);
+  }
+}
 @media (min-width: 1180px) {
   .alertas__kpis {
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -174,11 +180,29 @@
 }
 
 .alertas__fila-info {
-  flex: 1;
-  min-width: 220px;
+  flex: 1 1 200px;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 4px;
+}
+
+@media (max-width: 575.98px) {
+  .alertas__fila {
+    gap: var(--s-2);
+    padding: var(--s-3) 0;
+  }
+
+  .alertas__fila-titulo {
+    font-size: 15px;
+  }
+
+  .alertas__fila-accion {
+    width: 100%;
+    justify-content: center;
+    min-height: 40px;
+    font-size: 13px;
+  }
 }
 
 .alertas__fila-top {

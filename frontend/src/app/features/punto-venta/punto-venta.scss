@@ -20,8 +20,8 @@ $scan-breakpoint: 1400.98px;
 @media (max-width: $pos-breakpoint) {
   .pos {
     grid-template-columns: minmax(0, 1fr);
-    // Alto de la barra plegada (P4): los últimos resultados no quedan debajo.
-    padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+    // Alto adicional de la barra plegada del carrito encima de bottom-nav.
+    padding-bottom: var(--s-8);
   }
 }
 
@@ -204,6 +204,20 @@ $scan-breakpoint: 1400.98px;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--s-3);
+}
+@media (max-width: 479.98px) {
+  .pos__quick-grid {
+    gap: var(--s-2);
+  }
+
+  .pos__quick {
+    min-height: 68px;
+    padding: var(--s-2);
+  }
+
+  .pos__quick-nombre {
+    font-size: 13.5px;
+  }
 }
 @media (min-width: 1200px) {
   .pos__quick-grid {

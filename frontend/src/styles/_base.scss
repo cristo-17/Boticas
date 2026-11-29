@@ -33,6 +33,18 @@ h3 {
   font-size: var(--fs-h3);
 }
 
+@media (max-width: 575.98px) {
+  h1 {
+    font-size: 22px;
+  }
+  h2 {
+    font-size: 17px;
+  }
+  h3 {
+    font-size: 15px;
+  }
+}
+
 a {
   color: var(--azul-500);
   text-decoration: none;
