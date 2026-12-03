@@ -3,6 +3,7 @@ import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AlertaService } from '../../core/services/alerta.service';
 import { AuthService } from '../../core/services/auth.service';
 import { CajaService } from '../../core/services/caja.service';
+import { ModoVistaService } from '../../core/services/modo-vista.service';
 import { agruparNavItems, etiquetaRol, navItemsDe } from '../nav-items';
 
 const CLAVE_COMPACTO = 'boticasys.sidebarCompacto';
@@ -26,14 +27,19 @@ export class SidebarNavComponent {
   private readonly auth = inject(AuthService);
   private readonly caja = inject(CajaService);
   private readonly alertaService = inject(AlertaService);
+  private readonly modoVista = inject(ModoVistaService);
   private readonly router = inject(Router);
 
   readonly usuario = this.auth.usuarioActual;
   readonly compacto = signal<boolean>(leerCompacto());
-  readonly navItems = computed(() => navItemsDe(this.usuario()?.rol));
-  readonly gruposNav = computed(() => agruparNavItems(this.navItems()));
-  readonly rolEtiqueta = computed(() => etiquetaRol(this.usuario()?.rol));
   readonly esAdmin = computed(() => this.usuario()?.rol === 'ADMINISTRADOR');
+  readonly modoMostrador = this.modoVista.modoMostrador;
+  readonly vistaAdmin = computed(() => this.esAdmin() && !this.modoMostrador());
+  readonly navItems = computed(() => navItemsDe(this.modoVista.rolVisual()));
+  readonly gruposNav = computed(() => agruparNavItems(this.navItems()));
+  readonly rolEtiqueta = computed(() =>
+    this.modoMostrador() ? 'Mostrador' : etiquetaRol(this.usuario()?.rol),
+  );
   readonly cajaActual = this.caja.cajaActual;
   readonly cantidadAlertas = computed(() => this.alertaService.alertas().length);
 
@@ -60,6 +66,18 @@ export class SidebarNavComponent {
       localStorage.setItem(CLAVE_COMPACTO, String(siguiente));
     } catch {
       // Ignorar si el almacenamiento local no está disponible.
+    }
+  }
+
+  alternarModoMostrador(): void {
+    const activando = !this.modoMostrador();
+    this.modoVista.alternar();
+    if (activando) {
+      const rutasOperativas = new Set(navItemsDe('TECNICO').map((i) => i.path));
+      const actual = this.router.url.split('?')[0];
+      if (!rutasOperativas.has(actual)) {
+        void this.router.navigateByUrl('/punto-venta');
+      }
     }
   }
 

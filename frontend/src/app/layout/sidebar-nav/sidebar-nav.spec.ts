@@ -105,4 +105,32 @@ describe('SidebarNavComponent — cerrar sesión', () => {
     expect(localStorage.getItem('boticasys.sidebarCompacto')).toBe('true');
     localStorage.removeItem('boticasys.sidebarCompacto');
   });
+
+  it('el ADMINISTRADOR puede alternar a Modo mostrador ocultando las secciones de gestión', async () => {
+    localStorage.removeItem('boticasys.modoMostrador');
+    const usuario = signal({ nombre: 'Carlos Admin', rol: 'ADMINISTRADOR', turno: 'Mañana' });
+    TestBed.configureTestingModule({
+      imports: [SidebarNavComponent],
+      providers: [
+        provideRouter([]),
+        { provide: AuthService, useValue: { usuarioActual: usuario, cerrarSesion: () => of(undefined) } },
+        { provide: CajaService, useValue: { cajaActual: signal(null) } },
+        { provide: AlertaService, useValue: { alertas: signal([]) } },
+      ],
+    });
+    const fixture = TestBed.createComponent(SidebarNavComponent);
+    const navegar = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.textContent).toContain('Catálogo');
+    (el.querySelector('.sidebar-nav__modo') as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    expect(el.textContent).not.toContain('Catálogo');
+    expect(el.querySelector('.sidebar-nav__rol')?.textContent?.trim()).toBe('Mostrador');
+    expect(navegar).toHaveBeenCalledWith('/punto-venta');
+    localStorage.removeItem('boticasys.modoMostrador');
+  });
 });

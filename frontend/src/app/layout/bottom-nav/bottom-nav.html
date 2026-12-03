@@ -26,8 +26,14 @@
   <nav id="bottom-nav-mas" class="bottom-nav__mas" aria-label="Más secciones">
     <div class="bottom-nav__mas-header">
       <span>Más opciones</span>
-      <span class="bottom-nav__mas-rol" [class.bottom-nav__mas-rol--admin]="esAdmin()">{{ rolEtiqueta() }}</span>
+      <span class="bottom-nav__mas-rol" [class.bottom-nav__mas-rol--admin]="vistaAdmin()">{{ rolEtiqueta() }}</span>
     </div>
+    @if (esAdmin()) {
+      <button type="button" class="bottom-nav__mas-modo" (click)="alternarModoMostrador()">
+        <i class="bi" [class]="modoMostrador() ? 'bi-sliders' : 'bi-shop-window'" aria-hidden="true"></i>
+        <span>{{ modoMostrador() ? 'Volver a modo gestión' : 'Cambiar a modo mostrador' }}</span>
+      </button>
+    }
     @for (grupo of gruposMas(); track grupo.id) {
       @if (gruposMas().length > 1) {
         <div class="bottom-nav__mas-grupo">{{ grupo.titulo }}</div>
