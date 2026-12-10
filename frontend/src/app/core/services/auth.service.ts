@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import { catchError, map, tap } from 'rxjs/operators';
-import { CredencialesLogin, LoginResponse, Usuario } from '../models/usuario.model';
+import { CredencialesLogin, LoginResponse, ModoOperacion, Usuario } from '../models/usuario.model';
 import { esFalloDeRed } from '../utils/red.util';
 import { environment } from '../../../environments/environment';
 
@@ -38,6 +38,15 @@ export class AuthService {
   private readonly _usuarioActual = signal<Usuario | null>(null);
   readonly usuarioActual = this._usuarioActual.asReadonly();
   readonly estaAutenticado = computed(() => this._usuarioActual() !== null);
+  /** Verdadero si el usuario real en BD es ADMINISTRADOR (pueda estar en Gestión o Mostrador). */
+  readonly puedeAlternarModo = computed(() => {
+    const u = this._usuarioActual();
+    return u !== null && (u.rolReal ?? u.rol) === 'ADMINISTRADOR';
+  });
+  /** Verdadero cuando un ADMINISTRADOR está operando actualmente en Modo mostrador (rol efectivo TECNICO). */
+  readonly enModoMostrador = computed(
+    () => this.puedeAlternarModo() && this._usuarioActual()?.rol === 'TECNICO',
+  );
 
   /**
    * NO es un signal a propósito: el interceptor lo lee de forma
@@ -72,6 +81,14 @@ export class AuthService {
   // POST /api/auth/login
   iniciarSesion(credenciales: CredencialesLogin): Observable<Usuario> {
     return this.http.post<LoginResponse>(`${BASE_URL}/login`, credenciales).pipe(
+      tap((respuesta) => this.guardarSesion(respuesta)),
+      map((respuesta) => respuesta.usuario),
+    );
+  }
+
+  // POST /api/auth/modo — emite un nuevo JWT con rol efectivo TECNICO (MOSTRADOR) o ADMINISTRADOR (GESTION)
+  cambiarModo(modo: ModoOperacion): Observable<Usuario> {
+    return this.http.post<LoginResponse>(`${BASE_URL}/modo`, { modo }).pipe(
       tap((respuesta) => this.guardarSesion(respuesta)),
       map((respuesta) => respuesta.usuario),
     );

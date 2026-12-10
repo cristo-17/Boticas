@@ -34,7 +34,7 @@ export function etiquetaRol(rol: Rol | undefined): string {
 /** Items de navegación del sidebar (escritorio) y barra inferior (móvil). */
 export const NAV_ITEMS: NavItem[] = [
   { path: '/alertas', label: 'Dashboard', shortLabel: 'Dashboard', icon: 'bi-speedometer2', grupo: 'operacion' },
-  { path: '/punto-venta', label: 'Punto de venta', shortLabel: 'Vender', icon: 'bi-cart3', grupo: 'operacion' },
+  { path: '/punto-venta', label: 'Punto de venta', shortLabel: 'Vender', icon: 'bi-cart3', grupo: 'operacion', roles: ['TECNICO'] },
   { path: '/caja', label: 'Caja', shortLabel: 'Caja', icon: 'bi-cash-stack', grupo: 'operacion' },
   { path: '/ventas', label: 'Historial ventas', shortLabel: 'Ventas', icon: 'bi-receipt', grupo: 'operacion' },
   { path: '/inventario', label: 'Inventario / Lotes', shortLabel: 'Stock', icon: 'bi-box-seam', grupo: 'inventario' },
@@ -78,7 +78,7 @@ export const MAX_ACCESOS_BARRA = 5;
  * caja) y lo de un vistazo (dashboard, stock). Lo demás va en "Más", también
  * lo que se agregue después (usuarios, reportes, Kardex).
  */
-const PRIORIDAD_BARRA = ['/punto-venta', '/caja', '/alertas', '/inventario'];
+const PRIORIDAD_BARRA = ['/punto-venta', '/caja', '/alertas', '/inventario', '/reportes'];
 
 export interface RepartoBarra {
   barra: NavItem[];

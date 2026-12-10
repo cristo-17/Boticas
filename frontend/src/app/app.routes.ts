@@ -25,6 +25,7 @@ export const routes: Routes = [
       },
       {
         path: 'punto-venta',
+        canActivate: [rolGuard('TECNICO')],
         loadComponent: () =>
           import('./features/punto-venta/punto-venta').then((m) => m.PuntoVentaScreen),
       },

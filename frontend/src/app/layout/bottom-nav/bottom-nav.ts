@@ -4,7 +4,6 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/ro
 import { filter, map } from 'rxjs/operators';
 import { AlertaService } from '../../core/services/alerta.service';
 import { AuthService } from '../../core/services/auth.service';
-import { ModoVistaService } from '../../core/services/modo-vista.service';
 import { agruparNavItems, etiquetaRol, navItemsDe, repartirBarraMovil } from '../nav-items';
 
 /** Barra inferior móvil: como mucho 5 accesos; el resto, detrás de "Más". */
@@ -18,14 +17,16 @@ import { agruparNavItems, etiquetaRol, navItemsDe, repartirBarraMovil } from '..
 export class BottomNavComponent {
   private readonly auth = inject(AuthService);
   private readonly alertaService = inject(AlertaService, { optional: true });
-  private readonly modoVista = inject(ModoVistaService);
   private readonly router = inject(Router);
 
   private readonly usuario = this.auth.usuarioActual;
-  readonly esAdmin = computed(() => this.usuario()?.rol === 'ADMINISTRADOR');
-  readonly modoMostrador = this.modoVista.modoMostrador;
-  readonly vistaAdmin = computed(() => this.esAdmin() && !this.modoMostrador());
-  private readonly reparto = computed(() => repartirBarraMovil(navItemsDe(this.modoVista.rolVisual())));
+  readonly esAdmin = computed(() => {
+    const u = this.usuario();
+    return u !== null && (u.rolReal ?? u.rol) === 'ADMINISTRADOR';
+  });
+  readonly modoMostrador = computed(() => this.esAdmin() && this.usuario()?.rol === 'TECNICO');
+  readonly vistaAdmin = computed(() => this.usuario()?.rol === 'ADMINISTRADOR');
+  private readonly reparto = computed(() => repartirBarraMovil(navItemsDe(this.usuario()?.rol)));
   readonly barra = computed(() => this.reparto().barra);
   readonly mas = computed(() => this.reparto().mas);
   readonly gruposMas = computed(() => agruparNavItems(this.mas()));
@@ -56,16 +57,12 @@ export class BottomNavComponent {
   }
 
   alternarModoMostrador(): void {
-    const activando = !this.modoMostrador();
-    this.modoVista.alternar();
+    const siguiente = this.modoMostrador() ? 'GESTION' : 'MOSTRADOR';
     this.cerrarMas();
-    if (activando) {
-      const rutasOperativas = new Set(navItemsDe('TECNICO').map((i) => i.path));
-      const actual = this.router.url.split('?')[0];
-      if (!rutasOperativas.has(actual)) {
-        void this.router.navigateByUrl('/punto-venta');
-      }
-    }
+    this.auth.cambiarModo(siguiente).subscribe({
+      next: () => void this.router.navigateByUrl(siguiente === 'MOSTRADOR' ? '/punto-venta' : '/alertas'),
+      error: () => {},
+    });
   }
 
   cerrarSesion(): void {

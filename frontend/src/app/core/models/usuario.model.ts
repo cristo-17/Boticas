@@ -1,5 +1,6 @@
 export type Turno = 'Mañana' | 'Tarde' | 'Noche';
 export type Rol = 'TECNICO' | 'ADMINISTRADOR';
+export type ModoOperacion = 'MOSTRADOR' | 'GESTION';
 
 /**
  * rol viaja crudo del backend ('TECNICO'|'ADMINISTRADOR'), no como
@@ -15,6 +16,8 @@ export interface Usuario {
   nombre: string;
   usuario: string; // login, p.ej. 'rosa.quispe'
   rol: Rol;
+  /** Rol real en BD (un ADMINISTRADOR en Modo mostrador tiene rol='TECNICO' y rolReal='ADMINISTRADOR'). */
+  rolReal?: Rol;
   turno: Turno;
   boticaNombre: string;
   /** Opcional en la base (la botica real no la tiene): puede llegar null. */

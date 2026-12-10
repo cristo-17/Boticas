@@ -42,7 +42,7 @@
     </div>
   }
 
-  @if (!vistaAdmin()) {
+  @if (!esAdmin()) {
     <div class="alertas__accesos-tecnico" data-testid="accesos-tecnico">
       <app-button variant="primary" (clicked)="irA('/punto-venta')">
         <i class="bi bi-cart3 me-1" aria-hidden="true"></i> Ir a Punto de venta
@@ -53,7 +53,7 @@
     </div>
   }
 
-  @if (vistaAdmin()) {
+  @if (esAdmin()) {
     <div class="alertas__tendencia-wrap">
       <div class="alertas__tendencia-barra">
         <span class="alertas__tendencia-eyebrow">Tendencia de resultados</span>

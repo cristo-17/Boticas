@@ -16,7 +16,6 @@ import { Alerta, NivelAlerta } from '../../core/models/alerta.model';
 import { AlertaService } from '../../core/services/alerta.service';
 import { AuthService } from '../../core/services/auth.service';
 import { ConfigService } from '../../core/services/config.service';
-import { ModoVistaService } from '../../core/services/modo-vista.service';
 import { NotificacionService } from '../../core/services/notificacion.service';
 import { ReporteService } from '../../core/services/reporte.service';
 import { fechaLimaIso, sumarDias, textoFechaLarga } from '../../core/utils/fecha-lima.util';
@@ -93,7 +92,6 @@ export class AlertasScreen implements OnInit, OnDestroy {
   private readonly notificaciones = inject(NotificacionService);
   private readonly router = inject(Router);
   private readonly reporteService = inject(ReporteService);
-  private readonly modoVista = inject(ModoVistaService);
 
   readonly alertas = this.alertaService.alertas;
   readonly pagina = this.alertaService.pagina;
@@ -111,7 +109,6 @@ export class AlertasScreen implements OnInit, OnDestroy {
    * ve ningún monto (conteo ciego) — ni siquiera se pide el reporte.
    */
   readonly esAdmin = computed(() => this.auth.usuarioActual()?.rol === 'ADMINISTRADOR');
-  readonly vistaAdmin = computed(() => this.esAdmin() && !this.modoVista.modoMostrador());
   readonly tendencia = this.reporteService.tendencia;
   readonly cargandoTendencia = this.reporteService.cargandoTendencia;
   readonly errorTendencia = this.reporteService.errorTendencia;
@@ -177,7 +174,7 @@ export class AlertasScreen implements OnInit, OnDestroy {
     const variacion = r.ventasHoyVariacionPct ?? 0;
     const signoVariacion = variacion >= 0 ? '+' : '';
     const tarjetaVentas: KpiVista =
-      r.ventasHoy !== null && !this.modoVista.modoMostrador()
+      r.ventasHoy !== null
         ? {
             label: 'Ventas del día',
             valor: formatearMoneda(r.ventasHoy),

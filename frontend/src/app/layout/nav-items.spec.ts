@@ -2,12 +2,13 @@ import { MAX_ACCESOS_BARRA, NAV_ITEMS, agruparNavItems, etiquetaRol, navItemsDe,
 
 /** R17: una pantalla de un solo rol no aparece en el menú del otro. */
 describe('navItemsDe', () => {
-  it('el ADMINISTRADOR ve Catálogo, Usuarios y Resultados', () => {
+  it('el ADMINISTRADOR ve Catálogo, Usuarios y Resultados, y NO ve Punto de venta (exclusivo de Mostrador)', () => {
     const rutas = navItemsDe('ADMINISTRADOR').map((i) => i.path);
     expect(rutas).toContain('/catalogo');
     expect(rutas).toContain('/usuarios');
     expect(rutas).toContain('/reportes');
     expect(rutas).toContain('/kardex');
+    expect(rutas).not.toContain('/punto-venta');
   });
 
   it('el TECNICO no ve Catálogo, Usuarios ni Resultados, pero sí el resto', () => {

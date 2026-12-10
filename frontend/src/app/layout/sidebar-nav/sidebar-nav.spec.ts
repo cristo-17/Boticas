@@ -106,14 +106,22 @@ describe('SidebarNavComponent — cerrar sesión', () => {
     localStorage.removeItem('boticasys.sidebarCompacto');
   });
 
-  it('el ADMINISTRADOR puede alternar a Modo mostrador ocultando las secciones de gestión', async () => {
-    localStorage.removeItem('boticasys.modoMostrador');
-    const usuario = signal({ nombre: 'Carlos Admin', rol: 'ADMINISTRADOR', turno: 'Mañana' });
+  it('el ADMINISTRADOR puede alternar a Modo mostrador llamando a auth.cambiarModo("MOSTRADOR")', async () => {
+    const usuario = signal({
+      nombre: 'Carlos Admin',
+      rol: 'ADMINISTRADOR' as 'ADMINISTRADOR' | 'TECNICO',
+      rolReal: 'ADMINISTRADOR' as 'ADMINISTRADOR' | 'TECNICO',
+      turno: 'Mañana',
+    });
+    const cambiarModo = vi.fn(() => {
+      usuario.set({ nombre: 'Carlos Admin', rol: 'TECNICO', rolReal: 'ADMINISTRADOR', turno: 'Mañana' });
+      return of(usuario());
+    });
     TestBed.configureTestingModule({
       imports: [SidebarNavComponent],
       providers: [
         provideRouter([]),
-        { provide: AuthService, useValue: { usuarioActual: usuario, cerrarSesion: () => of(undefined) } },
+        { provide: AuthService, useValue: { usuarioActual: usuario, cerrarSesion: () => of(undefined), cambiarModo } },
         { provide: CajaService, useValue: { cajaActual: signal(null) } },
         { provide: AlertaService, useValue: { alertas: signal([]) } },
       ],
@@ -125,12 +133,15 @@ describe('SidebarNavComponent — cerrar sesión', () => {
 
     const el = fixture.nativeElement as HTMLElement;
     expect(el.textContent).toContain('Catálogo');
+    expect(el.textContent).not.toContain('Punto de venta');
+
     (el.querySelector('.sidebar-nav__modo') as HTMLButtonElement).click();
     fixture.detectChanges();
 
+    expect(cambiarModo).toHaveBeenCalledWith('MOSTRADOR');
     expect(el.textContent).not.toContain('Catálogo');
+    expect(el.textContent).toContain('Punto de venta');
     expect(el.querySelector('.sidebar-nav__rol')?.textContent?.trim()).toBe('Mostrador');
     expect(navegar).toHaveBeenCalledWith('/punto-venta');
-    localStorage.removeItem('boticasys.modoMostrador');
   });
 });
