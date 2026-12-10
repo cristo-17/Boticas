@@ -1,21 +1,22 @@
 <main class="login">
   <div class="login__wrap">
-    <div class="login__brand">
-      <img src="/logo.svg" alt="BoticaSys" class="login__logo-img" width="48" height="48" />
-      <div>
-        <div class="login__nombre">BoticaSys</div>
-        <!-- Sin sede fija (Tarea 12): antes de loguear no se sabe a qué botica pertenece el usuario -- el login no pide elegir botica, se resuelve desde el usuario (docs/DECISIONES.md). -->
-        <div class="login__sede">Gestión para boticas independientes</div>
+    <header class="login__brand">
+      <div class="login__logo-badge">
+        <img src="/logo.svg" alt="BoticaSys" class="login__logo-img" width="40" height="40" />
       </div>
-    </div>
+      <div class="login__nombre">BoticaSys</div>
+      <div class="login__sede">Gestión para boticas independientes</div>
+    </header>
 
-    <div class="login__card">
+    <section class="login__card">
       @if (eligiendoModo()) {
         <div class="login__modo-selector" data-testid="selector-modo-login">
-          <h1 class="login__titulo">¿Cómo deseas ingresar?</h1>
-          <p class="login__subtitulo">
-            Tu cuenta tiene permisos de administrador. Elige el modo para este turno:
-          </p>
+          <div class="login__head">
+            <h1 class="login__titulo">¿Cómo deseas ingresar?</h1>
+            <p class="login__subtitulo">
+              Elige el modo de trabajo para este turno.
+            </p>
+          </div>
 
           @if (errorLogin(); as mensaje) {
             <div class="login__error-banner" role="alert">
@@ -31,7 +32,9 @@
               data-testid="modo-gestion"
               (click)="elegirModo('GESTION')"
             >
-              <i class="bi bi-sliders login__modo-icon" aria-hidden="true"></i>
+              <span class="login__modo-icono-wrap">
+                <i class="bi bi-sliders login__modo-icon" aria-hidden="true"></i>
+              </span>
               <span>
                 <span class="login__modo-titulo">Modo Gestión</span>
                 <span class="login__modo-desc">Control, catálogo, Kardex, reportes y usuarios (sin punto de venta).</span>
@@ -45,7 +48,9 @@
               data-testid="modo-mostrador"
               (click)="elegirModo('MOSTRADOR')"
             >
-              <i class="bi bi-shop-window login__modo-icon" aria-hidden="true"></i>
+              <span class="login__modo-icono-wrap">
+                <i class="bi bi-shop-window login__modo-icon" aria-hidden="true"></i>
+              </span>
               <span>
                 <span class="login__modo-titulo">Modo Mostrador</span>
                 <span class="login__modo-desc">Atención y ventas con permisos de técnico (sin montos ni gestión).</span>
@@ -54,106 +59,93 @@
           </div>
         </div>
       } @else {
-      <div>
-        <h1 class="login__titulo">Iniciar turno</h1>
-        <p class="login__subtitulo">Ingresa con tu usuario para registrar ventas a tu nombre.</p>
-      </div>
+        <div class="login__head">
+          <h1 class="login__titulo">Iniciar turno</h1>
+          <p class="login__subtitulo">Ingresa tus credenciales para comenzar.</p>
+        </div>
 
-      <form class="login__form" [formGroup]="form" (ngSubmit)="ingresar()">
-        @if (errorLogin(); as mensaje) {
-          <div
-            class="login__error-banner"
-            [class.login__error-banner--sacudir]="sacudirError()"
-            role="alert"
-          >
-            <div class="login__error-titulo">{{ mensaje }}</div>
-            <div class="login__error-texto">
-              @if (cuentaBloqueada()) {
-                Pide a un administrador que desbloquee tu cuenta o espera a la hora indicada.
-              } @else {
-                Después de 5 intentos fallidos seguidos, el acceso se bloquea durante 15 minutos.
+        <form class="login__form" [formGroup]="form" (ngSubmit)="ingresar()">
+          @if (errorLogin(); as mensaje) {
+            <div
+              class="login__error-banner"
+              [class.login__error-banner--sacudir]="sacudirError()"
+              role="alert"
+            >
+              <div class="login__error-titulo">{{ mensaje }}</div>
+              <div class="login__error-texto">
+                @if (cuentaBloqueada()) {
+                  Pide a un administrador que desbloquee tu cuenta o espera a la hora indicada.
+                } @else {
+                  Después de 5 intentos fallidos seguidos, el acceso se bloquea durante 15 minutos.
+                }
+              </div>
+            </div>
+          }
+
+          <div class="login__campos">
+            <app-field
+              label="Usuario"
+              [formControl]="form.controls.usuario"
+              errorMessage="Escribe tu usuario."
+            ></app-field>
+
+            <app-field
+              label="Contraseña"
+              tipo="password"
+              autocomplete="current-password"
+              [formControl]="form.controls.password"
+              errorMessage="Escribe tu contraseña."
+            ></app-field>
+          </div>
+
+          <div class="login__bloque-turno">
+            <span class="login__label">Turno</span>
+            <div class="login__turnos" role="radiogroup">
+              @for (t of turnos; track t.valor) {
+                <button
+                  type="button"
+                  class="login__turno"
+                  [class.login__turno--activo]="form.controls.turno.value === t.valor"
+                  (click)="seleccionarTurno(t.valor)"
+                >
+                  <span class="login__turno-label">{{ t.valor }}</span>
+                  <span class="num login__turno-horas">{{ t.horas }}</span>
+                </button>
               }
             </div>
           </div>
-        }
 
-        <app-field
-          label="Usuario"
-          [formControl]="form.controls.usuario"
-          errorMessage="Escribe tu usuario."
-        ></app-field>
-
-        <app-field
-          label="Contraseña"
-          tipo="password"
-          autocomplete="current-password"
-          [formControl]="form.controls.password"
-          errorMessage="Escribe tu contraseña."
-        ></app-field>
-
-        <div>
-          <span class="login__label">Turno</span>
-          <div class="login__turnos" role="radiogroup">
-            @for (t of turnos; track t.valor) {
-              <button
-                type="button"
-                class="login__turno"
-                [class.login__turno--activo]="form.controls.turno.value === t.valor"
-                (click)="seleccionarTurno(t.valor)"
-              >
-                <span class="login__turno-label">{{ t.valor }}</span>
-                <span class="num login__turno-horas">{{ t.horas }}</span>
-              </button>
-            }
-          </div>
-        </div>
-
-        <app-button
-          type="submit"
-          variant="primary"
-          size="lg"
-          [block]="true"
-          [loading]="iniciando()"
-        >
-          {{
-            iniciando()
-              ? 'Verificando…'
-              : 'Ingresar al turno ' + form.controls.turno.value.toLowerCase()
-          }}
-        </app-button>
-
-        <div class="login__pie">
-          <button
-            type="button"
-            class="login__olvide"
-            (click)="avisoRecuperacion.set(!avisoRecuperacion())"
+          <app-button
+            type="submit"
+            variant="primary"
+            size="lg"
+            [block]="true"
+            [loading]="iniciando()"
           >
-            Olvidé mi contraseña
-          </button>
-          @if (esDesarrollo) {
-            <span class="login__demo">
-              Dev: <span class="num">rosa.quispe</span> / <span class="num">tecnico123</span> ·
-              <span class="num">carlos.mendoza</span> / <span class="num">admin123</span> ·
-              <span class="num">demo_*</span> / <span class="num">demo123</span>
-            </span>
-          }
-        </div>
-        @if (avisoRecuperacion()) {
-          <p class="login__aviso-recuperacion" role="status">
-            Pide al administrador de tu botica que restablezca tu contraseña desde el módulo Usuarios.
-          </p>
-        }
-      </form>
-      }
-    </div>
+            {{
+              iniciando()
+                ? 'Verificando…'
+                : 'Ingresar al turno ' + form.controls.turno.value.toLowerCase()
+            }}
+          </app-button>
 
-    <div class="login__conn">
-      <app-conn-status
-        mode="chip"
-        [state]="estadoConexion()"
-        [label]="etiquetaConexion"
-      ></app-conn-status>
-      <span>· la app funciona sin internet</span>
-    </div>
+          <div class="login__pie">
+            <button
+              type="button"
+              class="login__olvide"
+              (click)="avisoRecuperacion.set(!avisoRecuperacion())"
+            >
+              Olvidé mi contraseña
+            </button>
+          </div>
+
+          @if (avisoRecuperacion()) {
+            <p class="login__aviso-recuperacion" role="status">
+              Pide al administrador de tu botica que restablezca tu contraseña desde el módulo Usuarios.
+            </p>
+          }
+        </form>
+      }
+    </section>
   </div>
 </main>
