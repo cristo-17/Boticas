@@ -1,4 +1,4 @@
-import { Component, DestroyRef, OnInit, computed, effect, inject, signal } from '@angular/core';
+import { Component, DestroyRef, ElementRef, OnInit, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged, switchMap } from 'rxjs/operators';
@@ -42,6 +42,7 @@ import { DetectorLectorUsb, RELOJ } from '../../core/utils/lector-usb';
   ],
   templateUrl: './punto-venta.html',
   styleUrl: './punto-venta.scss',
+  host: { '(document:keydown)': 'onAtajoTeclado($event)' },
 })
 export class PuntoVentaScreen implements OnInit {
   private readonly productoService = inject(ProductoService);
@@ -116,6 +117,9 @@ export class PuntoVentaScreen implements OnInit {
   /** Tarea 20: método elegido mientras se piden los datos de la receta (null = modal cerrado). */
   readonly metodoConReceta = signal<MetodoPago | null>(null);
 
+  private readonly buscadorInput = viewChild<ElementRef<HTMLInputElement>>('buscadorInput');
+  private readonly carritoPanel = viewChild(CarritoPanelComponent);
+
   readonly toastVisible = signal(false);
   readonly toastMensaje = signal('');
 
@@ -179,6 +183,31 @@ export class PuntoVentaScreen implements OnInit {
     this.query.set('');
     this.busqueda$.next('');
     this.buscarCodigoLeido(codigo);
+  }
+
+  /** Atajos de teclado en POS: F2 enfoca el buscador, F4/Ctrl+Enter cobra, Esc limpia la búsqueda. */
+  onAtajoTeclado(event: KeyboardEvent): void {
+    if (event.key === 'F2') {
+      event.preventDefault();
+      const input = this.buscadorInput()?.nativeElement;
+      input?.focus();
+      input?.select();
+      return;
+    }
+    if (event.key === 'F4' || (event.ctrlKey && event.key === 'Enter')) {
+      if (this.carrito.vacio() || this.cobrando() || this.productoSeleccionado() || this.metodoConReceta()) return;
+      event.preventDefault();
+      this.cobrar(this.carritoPanel()?.metodoSeleccionado() ?? 'efectivo');
+      return;
+    }
+    if (event.key === 'Escape') {
+      const input = this.buscadorInput()?.nativeElement;
+      if (input && document.activeElement === input && this.query() !== '') {
+        event.preventDefault();
+        this.query.set('');
+        this.busqueda$.next('');
+      }
+    }
   }
 
   /**
@@ -266,6 +295,7 @@ export class PuntoVentaScreen implements OnInit {
       next: (resultado) => {
         this.metodoConReceta.set(null);
         this.carrito.vaciar();
+        this.carritoPanel()?.montoRecibido.set('');
         this.mostrarToast(
           resultado.tipo === 'registrada'
             ? `Venta cobrada (${metodo.toUpperCase()}) · ${formatearMoneda(resultado.venta.total)}`

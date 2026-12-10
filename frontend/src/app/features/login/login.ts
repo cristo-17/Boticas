@@ -6,7 +6,7 @@ import { ButtonComponent } from '../../shared/components/button/button';
 import { FieldComponent } from '../../shared/components/field/field';
 import { ConnStatusComponent } from '../../shared/components/conn-status/conn-status';
 import { ErrorTraducido } from '../../core/interceptors/error.interceptor';
-import { Turno } from '../../core/models/usuario.model';
+import { ModoOperacion, Turno } from '../../core/models/usuario.model';
 import { AuthService } from '../../core/services/auth.service';
 import { ConexionService } from '../../core/services/conexion.service';
 import { environment } from '../../../environments/environment';
@@ -54,8 +54,12 @@ export class LoginScreen {
   });
 
   readonly iniciando = signal(false);
+  readonly eligiendoModo = signal(false);
+  readonly cambiandoModo = signal(false);
   readonly errorLogin = signal<string | null>(null);
   readonly cuentaBloqueada = signal(false);
+  readonly sacudirError = signal(false);
+  readonly avisoRecuperacion = signal(false);
 
   seleccionarTurno(turno: Turno): void {
     this.form.controls.turno.setValue(turno);
@@ -67,11 +71,16 @@ export class LoginScreen {
 
     this.errorLogin.set(null);
     this.cuentaBloqueada.set(false);
+    this.sacudirError.set(false);
     this.iniciando.set(true);
     const { usuario, password, turno } = this.form.getRawValue();
     this.auth.iniciarSesion({ usuario, password, turno }).subscribe({
-      next: () => {
+      next: (u) => {
         this.iniciando.set(false);
+        if (u.rol === 'ADMINISTRADOR') {
+          this.eligiendoModo.set(true);
+          return;
+        }
         this.router.navigateByUrl('/alertas');
       },
       error: (err: HttpErrorResponse & { traducido?: ErrorTraducido }) => {
@@ -79,6 +88,27 @@ export class LoginScreen {
         const codigo = err.traducido?.codigo ?? null;
         this.cuentaBloqueada.set(codigo === 'CUENTA_BLOQUEADA');
         this.errorLogin.set(err.traducido?.mensaje ?? 'Usuario o contraseña incorrectos.');
+        setTimeout(() => this.sacudirError.set(true));
+      },
+    });
+  }
+
+  elegirModo(modo: ModoOperacion): void {
+    if (this.cambiandoModo()) return;
+    if (modo === 'GESTION') {
+      this.router.navigateByUrl('/alertas');
+      return;
+    }
+    this.cambiandoModo.set(true);
+    this.errorLogin.set(null);
+    this.auth.cambiarModo('MOSTRADOR').subscribe({
+      next: () => {
+        this.cambiandoModo.set(false);
+        this.router.navigateByUrl('/punto-venta');
+      },
+      error: (err: HttpErrorResponse & { traducido?: ErrorTraducido }) => {
+        this.cambiandoModo.set(false);
+        this.errorLogin.set(err.traducido?.mensaje ?? 'No se pudo cambiar a modo mostrador.');
       },
     });
   }

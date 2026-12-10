@@ -199,6 +199,23 @@
               </tr>
             }
           </tbody>
+          <div cards>
+            @for (m of mermas(); track m.id) {
+              <div class="merma__m-card">
+                <div class="merma__m-card-top">
+                  <div class="merma__m-card-titulo">{{ m.productoNombre }}</div>
+                  <span class="num merma__m-card-valor">{{ formatearMoneda(m.valorVenta) }}</span>
+                </div>
+                <div class="merma__m-card-meta">
+                  <app-badge variant="neutral">{{ m.motivo }}</app-badge>
+                  <span class="num">{{ formatearHora(m.fecha) }} · Lote {{ m.loteCodigo }} · Cant. {{ m.cantidad }}</span>
+                </div>
+                @if (m.observacion) {
+                  <div class="field-hint">{{ m.observacion }}</div>
+                }
+              </div>
+            }
+          </div>
         </app-table>
       </app-card>
     </div>

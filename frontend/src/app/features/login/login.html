@@ -10,6 +10,50 @@
     </div>
 
     <div class="login__card">
+      @if (eligiendoModo()) {
+        <div class="login__modo-selector" data-testid="selector-modo-login">
+          <h1 class="login__titulo">¿Cómo deseas ingresar?</h1>
+          <p class="login__subtitulo">
+            Tu cuenta tiene permisos de administrador. Elige el modo para este turno:
+          </p>
+
+          @if (errorLogin(); as mensaje) {
+            <div class="login__error-banner" role="alert">
+              <div class="login__error-titulo">{{ mensaje }}</div>
+            </div>
+          }
+
+          <div class="login__modos">
+            <button
+              type="button"
+              class="login__modo-btn"
+              [disabled]="cambiandoModo()"
+              data-testid="modo-gestion"
+              (click)="elegirModo('GESTION')"
+            >
+              <i class="bi bi-sliders login__modo-icon" aria-hidden="true"></i>
+              <span>
+                <span class="login__modo-titulo">Modo Gestión</span>
+                <span class="login__modo-desc">Control, catálogo, Kardex, reportes y usuarios (sin punto de venta).</span>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              class="login__modo-btn login__modo-btn--mostrador"
+              [disabled]="cambiandoModo()"
+              data-testid="modo-mostrador"
+              (click)="elegirModo('MOSTRADOR')"
+            >
+              <i class="bi bi-shop-window login__modo-icon" aria-hidden="true"></i>
+              <span>
+                <span class="login__modo-titulo">Modo Mostrador</span>
+                <span class="login__modo-desc">Atención y ventas con permisos de técnico (sin montos ni gestión).</span>
+              </span>
+            </button>
+          </div>
+        </div>
+      } @else {
       <div>
         <h1 class="login__titulo">Iniciar turno</h1>
         <p class="login__subtitulo">Ingresa con tu usuario para registrar ventas a tu nombre.</p>
@@ -17,7 +61,11 @@
 
       <form class="login__form" [formGroup]="form" (ngSubmit)="ingresar()">
         @if (errorLogin(); as mensaje) {
-          <div class="login__error-banner" role="alert">
+          <div
+            class="login__error-banner"
+            [class.login__error-banner--sacudir]="sacudirError()"
+            role="alert"
+          >
             <div class="login__error-titulo">{{ mensaje }}</div>
             <div class="login__error-texto">
               @if (cuentaBloqueada()) {
@@ -75,15 +123,28 @@
         </app-button>
 
         <div class="login__pie">
-          <a href="#recuperar">Olvidé mi contraseña</a>
+          <button
+            type="button"
+            class="login__olvide"
+            (click)="avisoRecuperacion.set(!avisoRecuperacion())"
+          >
+            Olvidé mi contraseña
+          </button>
           @if (esDesarrollo) {
-            <span class="login__demo"
-              >Demo: <span class="num">tecnico123</span> (técnico) ·
-              <span class="num">admin123</span> (administrador)</span
-            >
+            <span class="login__demo">
+              Dev: <span class="num">rosa.quispe</span> / <span class="num">tecnico123</span> ·
+              <span class="num">carlos.mendoza</span> / <span class="num">admin123</span> ·
+              <span class="num">demo_*</span> / <span class="num">demo123</span>
+            </span>
           }
         </div>
+        @if (avisoRecuperacion()) {
+          <p class="login__aviso-recuperacion" role="status">
+            Pide al administrador de tu botica que restablezca tu contraseña desde el módulo Usuarios.
+          </p>
+        }
       </form>
+      }
     </div>
 
     <div class="login__conn">

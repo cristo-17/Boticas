@@ -1,7 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
+import { vi } from 'vitest';
 import { LoginScreen } from './login';
 import { errorInterceptor } from '../../core/interceptors/error.interceptor';
 import { environment } from '../../../environments/environment';
@@ -83,5 +84,64 @@ describe('LoginScreen (DIF-01)', () => {
     );
     expect(banner).toContain('Ocurrió un error inesperado');
     expect(banner).not.toContain('contraseña');
+  });
+
+  it('el botón "Olvidé mi contraseña" muestra el aviso de recuperación con el administrador', () => {
+    const fixture = TestBed.createComponent(LoginScreen);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+
+    expect(el.querySelector('.login__aviso-recuperacion')).toBeNull();
+    (el.querySelector('.login__olvide') as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    expect(el.querySelector('.login__aviso-recuperacion')?.textContent).toContain('administrador');
+  });
+
+  it('ADMINISTRADOR: al iniciar sesión muestra selector de modo y elegir Mostrador llama POST /auth/modo', () => {
+    const fixture = TestBed.createComponent(LoginScreen);
+    const navegar = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    fixture.detectChanges();
+    const pantalla = fixture.componentInstance;
+
+    pantalla.form.setValue({ usuario: 'carlos.mendoza', password: 'admin123', turno: 'Mañana' });
+    pantalla.ingresar();
+
+    http.expectOne(LOGIN_URL).flush({
+      token: 'jwt-admin',
+      usuario: {
+        id: 2,
+        nombre: 'Carlos Mendoza',
+        usuario: 'carlos.mendoza',
+        rol: 'ADMINISTRADOR',
+        rolReal: 'ADMINISTRADOR',
+        turno: 'Mañana',
+        boticaNombre: 'Botica San Lucas',
+        boticaDireccion: null,
+      },
+    });
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('[data-testid="selector-modo-login"]')).not.toBeNull();
+    expect(navegar).not.toHaveBeenCalled();
+
+    (el.querySelector('[data-testid="modo-mostrador"]') as HTMLButtonElement).click();
+    const reqModo = http.expectOne(`${environment.apiUrl}/auth/modo`);
+    expect(reqModo.request.body).toEqual({ modo: 'MOSTRADOR' });
+    reqModo.flush({
+      token: 'jwt-mostrador',
+      usuario: {
+        id: 2,
+        nombre: 'Carlos Mendoza',
+        usuario: 'carlos.mendoza',
+        rol: 'TECNICO',
+        rolReal: 'ADMINISTRADOR',
+        turno: 'Mañana',
+        boticaNombre: 'Botica San Lucas',
+        boticaDireccion: null,
+      },
+    });
+    expect(navegar).toHaveBeenCalledWith('/punto-venta');
   });
 });

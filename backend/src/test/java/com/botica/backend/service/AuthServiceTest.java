@@ -2,11 +2,13 @@ package com.botica.backend.service;
 
 import com.botica.backend.config.JwtPrincipal;
 import com.botica.backend.dao.UsuarioDao;
+import com.botica.backend.dto.CambiarModoRequest;
 import com.botica.backend.dto.CredencialesLoginRequest;
 import com.botica.backend.dto.LoginResponse;
 import com.botica.backend.dto.UsuarioResponse;
 import com.botica.backend.exception.CredencialesInvalidasException;
 import com.botica.backend.exception.CuentaBloqueadaException;
+import com.botica.backend.exception.SinPermisoException;
 import com.botica.backend.model.Usuario;
 import com.botica.backend.util.FechaNegocio;
 import com.botica.backend.util.JwtUtil;
@@ -76,6 +78,20 @@ class AuthServiceTest {
         Map<String, Object> claims = captor.getValue();
         // Por D1 (multi-botica): el JWT lleva boticaId, no solo usuarioId/rol/turno.
         assertThat(claims).containsEntry("usuarioId", 1L).containsEntry("boticaId", 1L).containsEntry("rol", "TECNICO");
+    }
+
+    @Test
+    void login_conEspaciosEnUsuario_normalizaAntesDeBuscar() {
+        AuthService service = new AuthService(usuarioDao, passwordEncoder, jwtUtil, fechaNegocio);
+        Usuario usuario = usuarioDePrueba();
+        when(usuarioDao.buscarPorUsuario("rosa.quispe")).thenReturn(Optional.of(usuario));
+        when(passwordEncoder.matches("tecnico123", usuario.getPasswordHash())).thenReturn(true);
+        when(jwtUtil.generar(any())).thenReturn("token-firmado");
+
+        LoginResponse respuesta = service.login(new CredencialesLoginRequest("  rosa.quispe  ", "tecnico123", "Tarde"));
+
+        assertThat(respuesta.token()).isEqualTo("token-firmado");
+        verify(usuarioDao).buscarPorUsuario("rosa.quispe");
     }
 
     @Test
@@ -180,6 +196,50 @@ class AuthServiceTest {
         when(usuarioDao.buscarPorId(1L)).thenReturn(Optional.of(usuarioDePrueba())); // en BD es TECNICO
 
         assertThat(service.yo()).isNull();
+    }
+
+    @Test
+    void cambiarModo_adminAMostradorYDeVueltaAGestion_emiteTokenConRolEfectivoYRolReal() {
+        AuthService service = new AuthService(usuarioDao, passwordEncoder, jwtUtil, fechaNegocio);
+        Usuario admin = Usuario.builder()
+                .id(2L).boticaId(1L).boticaNombre("Botica San Lucas").boticaDireccion("Av. Grau 412")
+                .nombre("Carlos Mendoza").usuario("carlos.mendoza").passwordHash("hash").rol("ADMINISTRADOR")
+                .build();
+        when(usuarioDao.buscarPorId(2L)).thenReturn(Optional.of(admin));
+        when(jwtUtil.generar(any())).thenReturn("token-mostrador", "token-gestion");
+
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(
+                        new JwtPrincipal(2L, 1L, "ADMINISTRADOR", "Mañana", "carlos.mendoza", "ADMINISTRADOR"),
+                        null, List.of()));
+
+        LoginResponse mostrador = service.cambiarModo(new CambiarModoRequest("MOSTRADOR"));
+        assertThat(mostrador.token()).isEqualTo("token-mostrador");
+        assertThat(mostrador.usuario().rol()).isEqualTo("TECNICO");
+        assertThat(mostrador.usuario().rolReal()).isEqualTo("ADMINISTRADOR");
+
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(
+                        new JwtPrincipal(2L, 1L, "TECNICO", "Mañana", "carlos.mendoza", "ADMINISTRADOR"),
+                        null, List.of()));
+
+        LoginResponse gestion = service.cambiarModo(new CambiarModoRequest("GESTION"));
+        assertThat(gestion.token()).isEqualTo("token-gestion");
+        assertThat(gestion.usuario().rol()).isEqualTo("ADMINISTRADOR");
+        assertThat(gestion.usuario().rolReal()).isEqualTo("ADMINISTRADOR");
+    }
+
+    @Test
+    void cambiarModo_tecnicoReal_lanzaSinPermiso() {
+        AuthService service = new AuthService(usuarioDao, passwordEncoder, jwtUtil, fechaNegocio);
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(
+                        new JwtPrincipal(1L, 1L, "TECNICO", "Tarde", "rosa.quispe"),
+                        null, List.of()));
+        when(usuarioDao.buscarPorId(1L)).thenReturn(Optional.of(usuarioDePrueba()));
+
+        assertThatThrownBy(() -> service.cambiarModo(new CambiarModoRequest("GESTION")))
+                .isInstanceOf(SinPermisoException.class);
     }
 
     private Usuario usuarioDePrueba() {

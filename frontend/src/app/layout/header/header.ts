@@ -4,6 +4,7 @@ import { ButtonComponent } from '../../shared/components/button/button';
 import { HeaderNotificacionesComponent } from './header-notificaciones';
 import { HeaderColaComponent } from './header-cola';
 import { AuthService } from '../../core/services/auth.service';
+import { CajaService } from '../../core/services/caja.service';
 import { textoSede } from '../../core/utils/sede.util';
 
 @Component({
@@ -14,9 +15,11 @@ import { textoSede } from '../../core/utils/sede.util';
 })
 export class HeaderComponent {
   private readonly auth = inject(AuthService);
+  private readonly cajaService = inject(CajaService, { optional: true });
   private readonly router = inject(Router);
 
   readonly usuario = this.auth.usuarioActual;
+  readonly cajaAbierta = computed(() => this.cajaService?.cajaActual()?.abierta ?? false);
 
   // boticaNombre/boticaDireccion vienen crudos del backend (Tarea 12); sin dirección queda solo el nombre (textoSede).
   readonly sede = computed(() => {

@@ -2,8 +2,9 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { filter, map } from 'rxjs/operators';
+import { AlertaService } from '../../core/services/alerta.service';
 import { AuthService } from '../../core/services/auth.service';
-import { navItemsDe, repartirBarraMovil } from '../nav-items';
+import { agruparNavItems, etiquetaRol, navItemsDe, repartirBarraMovil } from '../nav-items';
 
 /** Barra inferior móvil: como mucho 5 accesos; el resto, detrás de "Más". */
 @Component({
@@ -15,11 +16,24 @@ import { navItemsDe, repartirBarraMovil } from '../nav-items';
 })
 export class BottomNavComponent {
   private readonly auth = inject(AuthService);
+  private readonly alertaService = inject(AlertaService, { optional: true });
   private readonly router = inject(Router);
 
-  private readonly reparto = computed(() => repartirBarraMovil(navItemsDe(this.auth.usuarioActual()?.rol)));
+  private readonly usuario = this.auth.usuarioActual;
+  readonly esAdmin = computed(() => {
+    const u = this.usuario();
+    return u !== null && (u.rolReal ?? u.rol) === 'ADMINISTRADOR';
+  });
+  readonly modoMostrador = computed(() => this.esAdmin() && this.usuario()?.rol === 'TECNICO');
+  readonly vistaAdmin = computed(() => this.usuario()?.rol === 'ADMINISTRADOR');
+  private readonly reparto = computed(() => repartirBarraMovil(navItemsDe(this.usuario()?.rol)));
   readonly barra = computed(() => this.reparto().barra);
   readonly mas = computed(() => this.reparto().mas);
+  readonly gruposMas = computed(() => agruparNavItems(this.mas()));
+  readonly rolEtiqueta = computed(() =>
+    this.modoMostrador() ? 'Mostrador' : etiquetaRol(this.usuario()?.rol),
+  );
+  readonly cantidadAlertas = computed(() => this.alertaService?.alertas().length ?? 0);
 
   readonly masAbierto = signal(false);
 
@@ -40,5 +54,19 @@ export class BottomNavComponent {
 
   cerrarMas(): void {
     this.masAbierto.set(false);
+  }
+
+  alternarModoMostrador(): void {
+    const siguiente = this.modoMostrador() ? 'GESTION' : 'MOSTRADOR';
+    this.cerrarMas();
+    this.auth.cambiarModo(siguiente).subscribe({
+      next: () => void this.router.navigateByUrl(siguiente === 'MOSTRADOR' ? '/punto-venta' : '/alertas'),
+      error: () => {},
+    });
+  }
+
+  cerrarSesion(): void {
+    this.cerrarMas();
+    this.auth.cerrarSesion().subscribe(() => this.router.navigateByUrl('/login'));
   }
 }

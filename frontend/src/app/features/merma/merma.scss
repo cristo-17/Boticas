@@ -229,3 +229,42 @@
   flex-direction: column;
   gap: var(--s-2);
 }
+
+.merma__m-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  padding: var(--s-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+
+.merma__m-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--s-2);
+}
+
+.merma__m-card-titulo {
+  font-size: 14.5px;
+  font-weight: var(--fw-bold);
+  color: var(--ink);
+}
+
+.merma__m-card-valor {
+  flex: none;
+  font-size: 14.5px;
+  font-weight: var(--fw-black);
+  color: var(--rojo-600);
+}
+
+.merma__m-card-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  font-size: 12px;
+  color: var(--muted);
+}

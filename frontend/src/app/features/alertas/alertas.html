@@ -42,28 +42,55 @@
     </div>
   }
 
+  @if (!esAdmin()) {
+    <div class="alertas__accesos-tecnico" data-testid="accesos-tecnico">
+      <app-button variant="primary" (clicked)="irA('/punto-venta')">
+        <i class="bi bi-cart3 me-1" aria-hidden="true"></i> Ir a Punto de venta
+      </app-button>
+      <app-button variant="secondary" (clicked)="irA('/caja')">
+        <i class="bi bi-cash-stack me-1" aria-hidden="true"></i> Ver Caja
+      </app-button>
+    </div>
+  }
+
   @if (esAdmin()) {
-    <button
-      type="button"
-      class="alertas__tendencia-btn"
-      data-testid="tendencia-7-dias"
-      (click)="irA('/reportes')"
-      aria-label="Ver el reporte de resultados"
-    >
-      <app-card class="alertas__tendencia">
-        <div class="alertas__tendencia-head">
-          <h2 class="alertas__lista-titulo">Últimos 7 días</h2>
-          <span class="alertas__lista-hint">Ingresos contra gastos · Ver resultados <i class="bi bi-arrow-right"></i></span>
-        </div>
-        @if (errorTendencia(); as e) {
-          <p class="field-hint text-danger m-0" role="alert">{{ e }}</p>
-        } @else if (tendencia(); as t) {
-          <app-grafico-resultados [filas]="t.filas" [alto]="160" [compacto]="true" />
-        } @else if (cargandoTendencia()) {
-          <app-skeleton variant="block"></app-skeleton>
-        }
-      </app-card>
-    </button>
+    <div class="alertas__tendencia-wrap">
+      <div class="alertas__tendencia-barra">
+        <span class="alertas__tendencia-eyebrow">Tendencia de resultados</span>
+        <button
+          type="button"
+          class="alertas__tendencia-toggle"
+          [attr.aria-expanded]="!tendenciaColapsada()"
+          (click)="alternarTendencia()"
+        >
+          <i class="bi" [class]="tendenciaColapsada() ? 'bi-chevron-down' : 'bi-chevron-up'" aria-hidden="true"></i>
+          {{ tendenciaColapsada() ? 'Mostrar gráfico de 7 días' : 'Ocultar gráfico' }}
+        </button>
+      </div>
+      @if (!tendenciaColapsada()) {
+        <button
+          type="button"
+          class="alertas__tendencia-btn"
+          data-testid="tendencia-7-dias"
+          (click)="irA('/reportes')"
+          aria-label="Ver el reporte de resultados"
+        >
+          <app-card class="alertas__tendencia">
+            <div class="alertas__tendencia-head">
+              <h2 class="alertas__lista-titulo">Últimos 7 días</h2>
+              <span class="alertas__lista-hint">Ingresos contra gastos · Ver resultados <i class="bi bi-arrow-right"></i></span>
+            </div>
+            @if (errorTendencia(); as e) {
+              <p class="field-hint text-danger m-0" role="alert">{{ e }}</p>
+            } @else if (tendencia(); as t) {
+              <app-grafico-resultados [filas]="t.filas" [alto]="160" [compacto]="true" />
+            } @else if (cargandoTendencia()) {
+              <app-skeleton variant="block"></app-skeleton>
+            }
+          </app-card>
+        </button>
+      }
+    </div>
   }
 
   <app-card [flat]="false" class="alertas__lista">

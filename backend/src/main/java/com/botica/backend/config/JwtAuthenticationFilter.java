@@ -57,12 +57,15 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         if (header != null && header.startsWith("Bearer ")) {
             try {
                 Map<String, Object> claims = jwtUtil.verificarYExtraer(header.substring(7));
+                String rol = (String) claims.get("rol");
+                String rolReal = claims.get("rolReal") instanceof String r && !r.isBlank() ? r : rol;
                 JwtPrincipal principal = new JwtPrincipal(
                         ((Number) claims.get("usuarioId")).longValue(),
                         ((Number) claims.get("boticaId")).longValue(),
-                        (String) claims.get("rol"),
+                        rol,
                         (String) claims.get("turno"),
-                        (String) claims.get("sub"));
+                        (String) claims.get("sub"),
+                        rolReal);
                 if (sigueVigenteEnBase(principal)) {
                     autenticar(principal);
                 } else {
@@ -90,9 +93,15 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             return true;
         }
         Optional<Usuario> actual = usuarioDao.buscarPorId(principal.usuarioId());
-        return actual.isPresent()
-                && actual.get().getBoticaId().equals(principal.boticaId())
-                && actual.get().getRol().equals(principal.rol());
+        if (actual.isEmpty() || !actual.get().getBoticaId().equals(principal.boticaId())) {
+            return false;
+        }
+        String rolEnBase = actual.get().getRol();
+        if (!rolEnBase.equals(principal.rolReal())) {
+            return false;
+        }
+        return principal.rol().equals(rolEnBase)
+                || ("ADMINISTRADOR".equals(rolEnBase) && "TECNICO".equals(principal.rol()));
     }
 
     private void autenticar(JwtPrincipal principal) {

@@ -1,5 +1,6 @@
 package com.botica.backend.controller;
 
+import com.botica.backend.dto.CambiarModoRequest;
 import com.botica.backend.dto.CredencialesLoginRequest;
 import com.botica.backend.dto.LoginResponse;
 import com.botica.backend.dto.UsuarioResponse;
@@ -29,6 +30,11 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<LoginResponse> login(@Valid @RequestBody CredencialesLoginRequest request) {
         return ResponseEntity.ok(authService.login(request));
+    }
+
+    @PostMapping("/modo")
+    public ResponseEntity<LoginResponse> cambiarModo(@Valid @RequestBody CambiarModoRequest request) {
+        return ResponseEntity.ok(authService.cambiarModo(request));
     }
 
     // Stateless (sin sesión de servidor, Tarea 12): no hay nada que invalidar acá.

@@ -1,36 +1,80 @@
-<div class="sidebar-nav__profile">
-  <div class="sidebar-nav__avatar">{{ iniciales() || '—' }}</div>
-  <div class="sidebar-nav__profile-text">
-    <div class="sidebar-nav__name">{{ usuario()?.nombre ?? 'Sin sesión' }}</div>
-    <div class="sidebar-nav__turno">Turno {{ (usuario()?.turno ?? '').toLowerCase() }}</div>
+<div class="sidebar-nav__head">
+  <div class="sidebar-nav__brand">
+    <img src="/logo.svg" alt="BoticaSys" class="sidebar-nav__logo" width="28" height="28" />
+    <span class="sidebar-nav__brand-name">BoticaSys</span>
   </div>
+  <button
+    type="button"
+    class="sidebar-nav__toggle"
+    [attr.aria-label]="compacto() ? 'Expandir menú lateral' : 'Compactar menú lateral'"
+    [attr.title]="compacto() ? 'Expandir menú' : 'Compactar menú'"
+    [attr.aria-expanded]="!compacto()"
+    (click)="alternarCompacto()"
+  >
+    <i class="bi" [class]="compacto() ? 'bi-chevron-right' : 'bi-chevron-left'" aria-hidden="true"></i>
+  </button>
 </div>
 
 <div class="sidebar-nav__items">
-  @for (item of navItems(); track item.path) {
-    <a
-      [routerLink]="item.path"
-      routerLinkActive="sidebar-nav__item--active"
-      class="sidebar-nav__item"
-    >
-      <i class="bi" [class]="item.icon + ' sidebar-nav__icon'"></i>
-      <span class="sidebar-nav__label">{{ item.label }}</span>
-      @if (item.path === '/alertas' && cantidadAlertas() > 0) {
-        <span class="sidebar-nav__badge num">{{ cantidadAlertas() }}</span>
-      }
-    </a>
+  @for (grupo of gruposNav(); track grupo.id) {
+    @if (vistaAdmin()) {
+      <div class="sidebar-nav__grupo-titulo">{{ grupo.titulo }}</div>
+    }
+    @for (item of grupo.items; track item.path) {
+      <a
+        [routerLink]="item.path"
+        routerLinkActive="sidebar-nav__item--active"
+        class="sidebar-nav__item"
+        [attr.title]="compacto() ? item.label : null"
+      >
+        <i class="bi" [class]="item.icon + ' sidebar-nav__icon'"></i>
+        <span class="sidebar-nav__label">{{ item.label }}</span>
+        @if (item.path === '/alertas' && cantidadAlertas() > 0) {
+          <span class="sidebar-nav__badge num">{{ cantidadAlertas() }}</span>
+        }
+      </a>
+    }
   }
 </div>
 
 <div class="sidebar-nav__footer">
-  <div class="sidebar-nav__conn">
-    <span class="sidebar-nav__conn-dot" [attr.data-estado]="estadoConexion()"></span>
-    {{ etiquetaConexion() }}
-  </div>
-  @if (cajaActual()?.abierta && horaApertura()) {
-    <div class="sidebar-nav__caja">Caja abierta desde {{ horaApertura() }}</div>
+  @if (esAdmin()) {
+    <button
+      type="button"
+      class="sidebar-nav__modo"
+      [class.sidebar-nav__modo--activo]="modoMostrador()"
+      [attr.title]="compacto() ? (modoMostrador() ? 'Volver a gestión' : 'Modo mostrador') : null"
+      (click)="alternarModoMostrador()"
+    >
+      <i class="bi" [class]="modoMostrador() ? 'bi-sliders' : 'bi-shop-window'" aria-hidden="true"></i>
+      <span class="sidebar-nav__modo-texto">
+        {{ modoMostrador() ? 'Volver a gestión' : 'Modo mostrador' }}
+      </span>
+    </button>
   }
-  <app-button variant="secondary" [block]="true" (clicked)="cerrarSesion()"
-    >Cerrar sesión</app-button
+  <div class="sidebar-nav__profile">
+    <div class="sidebar-nav__avatar" [attr.title]="compacto() ? (usuario()?.nombre ?? 'Sin sesión') + ' · ' + rolEtiqueta() : null">
+      {{ iniciales() || '—' }}
+    </div>
+    <div class="sidebar-nav__profile-text">
+      <div class="sidebar-nav__name">{{ usuario()?.nombre ?? 'Sin sesión' }}</div>
+      <div class="sidebar-nav__meta">
+        <span class="sidebar-nav__rol" [class.sidebar-nav__rol--admin]="vistaAdmin()">{{ rolEtiqueta() }}</span>
+        <span class="sidebar-nav__turno">{{ (usuario()?.turno ?? '').toLowerCase() }}</span>
+      </div>
+      @if (cajaActual()?.abierta && horaApertura()) {
+        <div class="sidebar-nav__caja">Caja desde {{ horaApertura() }}</div>
+      }
+    </div>
+  </div>
+  <button
+    type="button"
+    class="sidebar-nav__salir"
+    aria-label="Cerrar sesión"
+    [attr.title]="compacto() ? 'Cerrar sesión' : null"
+    (click)="cerrarSesion()"
   >
+    <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+    <span class="sidebar-nav__salir-texto">Cerrar sesión</span>
+  </button>
 </div>

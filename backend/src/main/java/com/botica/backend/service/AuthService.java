@@ -2,11 +2,13 @@ package com.botica.backend.service;
 
 import com.botica.backend.config.JwtPrincipal;
 import com.botica.backend.dao.UsuarioDao;
+import com.botica.backend.dto.CambiarModoRequest;
 import com.botica.backend.dto.CredencialesLoginRequest;
 import com.botica.backend.dto.LoginResponse;
 import com.botica.backend.dto.UsuarioResponse;
 import com.botica.backend.exception.CredencialesInvalidasException;
 import com.botica.backend.exception.CuentaBloqueadaException;
+import com.botica.backend.exception.SinPermisoException;
 import com.botica.backend.model.Usuario;
 import com.botica.backend.util.FechaNegocio;
 import com.botica.backend.util.JwtUtil;
@@ -47,7 +49,8 @@ public class AuthService {
     }
 
     public LoginResponse login(CredencialesLoginRequest request) {
-        Usuario usuario = usuarioDao.buscarPorUsuario(request.usuario())
+        String nombreUsuario = request.usuario().trim();
+        Usuario usuario = usuarioDao.buscarPorUsuario(nombreUsuario)
                 .orElseThrow(CredencialesInvalidasException::new);
 
         OffsetDateTime ahora = fechaNegocio.ahora();
@@ -75,9 +78,35 @@ public class AuthService {
                 "usuarioId", usuario.getId(),
                 "boticaId", usuario.getBoticaId(),
                 "rol", usuario.getRol(),
+                "rolReal", usuario.getRol(),
                 "turno", request.turno()));
 
-        return new LoginResponse(token, aRespuesta(usuario, request.turno()));
+        return new LoginResponse(token, aRespuesta(usuario, request.turno(), usuario.getRol()));
+    }
+
+    /**
+     * Permite a un ADMINISTRADOR alternar su sesión real entre MOSTRADOR (rol efectivo TECNICO)
+     * y GESTION (rol efectivo ADMINISTRADOR), manteniendo su usuarioId real para trazabilidad.
+     */
+    public LoginResponse cambiarModo(CambiarModoRequest request) {
+        var auth = SecurityContextHolder.getContext().getAuthentication();
+        if (!(auth != null && auth.getPrincipal() instanceof JwtPrincipal principal)) {
+            throw new SinPermisoException();
+        }
+        Usuario usuario = usuarioDao.buscarPorId(principal.usuarioId())
+                .filter(u -> "ADMINISTRADOR".equals(u.getRol()))
+                .orElseThrow(SinPermisoException::new);
+
+        String rolEfectivo = "MOSTRADOR".equals(request.modo()) ? "TECNICO" : "ADMINISTRADOR";
+        String token = jwtUtil.generar(Map.of(
+                "sub", usuario.getUsuario(),
+                "usuarioId", usuario.getId(),
+                "boticaId", usuario.getBoticaId(),
+                "rol", rolEfectivo,
+                "rolReal", usuario.getRol(),
+                "turno", principal.turno()));
+
+        return new LoginResponse(token, aRespuesta(usuario, principal.turno(), rolEfectivo));
     }
 
     /** Usuario | null (nunca 401): sin token válido no hay nadie que "seas", no es un error. */
@@ -87,13 +116,13 @@ public class AuthService {
             return null;
         }
         return usuarioDao.buscarPorId(principal.usuarioId())
-                .filter(u -> u.getRol().equals(principal.rol()))
-                .map(u -> aRespuesta(u, principal.turno()))
+                .filter(u -> u.getRol().equals(principal.rolReal()))
+                .map(u -> aRespuesta(u, principal.turno(), principal.rol()))
                 .orElse(null);
     }
 
-    private UsuarioResponse aRespuesta(Usuario usuario, String turno) {
+    private UsuarioResponse aRespuesta(Usuario usuario, String turno, String rolEfectivo) {
         return new UsuarioResponse(usuario.getId(), usuario.getNombre(), usuario.getUsuario(),
-                usuario.getRol(), turno, usuario.getBoticaNombre(), usuario.getBoticaDireccion());
+                rolEfectivo, turno, usuario.getBoticaNombre(), usuario.getBoticaDireccion(), usuario.getRol());
     }
 }

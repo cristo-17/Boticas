@@ -2,6 +2,9 @@
   <a [routerLink]="item.path" routerLinkActive="bottom-nav__item--active" class="bottom-nav__item" (click)="cerrarMas()">
     <i class="bi" [class]="item.icon + ' bottom-nav__icon'"></i>
     <span class="bottom-nav__label">{{ item.shortLabel }}</span>
+    @if (item.path === '/alertas' && cantidadAlertas() > 0) {
+      <span class="bottom-nav__badge num">{{ cantidadAlertas() }}</span>
+    }
   </a>
 }
 @if (mas().length > 0) {
@@ -21,11 +24,30 @@
 @if (masAbierto()) {
   <div class="bottom-nav__fondo" (click)="cerrarMas()"></div>
   <nav id="bottom-nav-mas" class="bottom-nav__mas" aria-label="Más secciones">
-    @for (item of mas(); track item.path) {
-      <a [routerLink]="item.path" routerLinkActive="bottom-nav__mas-item--active" class="bottom-nav__mas-item" (click)="cerrarMas()">
-        <i class="bi" [class]="item.icon"></i>
-        <span>{{ item.label }}</span>
-      </a>
+    <div class="bottom-nav__mas-header">
+      <span>Más opciones</span>
+      <span class="bottom-nav__mas-rol" [class.bottom-nav__mas-rol--admin]="vistaAdmin()">{{ rolEtiqueta() }}</span>
+    </div>
+    @if (esAdmin()) {
+      <button type="button" class="bottom-nav__mas-modo" (click)="alternarModoMostrador()">
+        <i class="bi" [class]="modoMostrador() ? 'bi-sliders' : 'bi-shop-window'" aria-hidden="true"></i>
+        <span>{{ modoMostrador() ? 'Volver a modo gestión' : 'Cambiar a modo mostrador' }}</span>
+      </button>
     }
+    @for (grupo of gruposMas(); track grupo.id) {
+      @if (gruposMas().length > 1) {
+        <div class="bottom-nav__mas-grupo">{{ grupo.titulo }}</div>
+      }
+      @for (item of grupo.items; track item.path) {
+        <a [routerLink]="item.path" routerLinkActive="bottom-nav__mas-item--active" class="bottom-nav__mas-item" (click)="cerrarMas()">
+          <i class="bi" [class]="item.icon"></i>
+          <span>{{ item.label }}</span>
+        </a>
+      }
+    }
+    <button type="button" class="bottom-nav__mas-salir" (click)="cerrarSesion()">
+      <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+      <span>Cerrar sesión</span>
+    </button>
   </nav>
 }

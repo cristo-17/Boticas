@@ -191,4 +191,23 @@ describe('PuntoVentaScreen — búsqueda con debounce y switchMap (RF-08)', () =
     nueva.flush([PRODUCTO]);
     expect(pantalla.resultados().map((p) => p.nombre)).toEqual(['Ibuprofeno 400 mg']);
   });
+
+  it('atajo F2 enfoca el buscador y Escape lo limpia si tiene texto', async () => {
+    const { pantalla, campo, fixture } = await crear();
+    campo.blur();
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'F2', bubbles: true }));
+    expect(document.activeElement).toBe(campo);
+
+    escribir(campo, 'paracetamol');
+    await vi.advanceTimersByTimeAsync(300);
+    busquedas().forEach((r) => r.flush([]));
+    fixture.detectChanges();
+    expect(pantalla.query()).toBe('paracetamol');
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await vi.advanceTimersByTimeAsync(300);
+    busquedas().forEach((r) => r.flush([]));
+    expect(pantalla.query()).toBe('');
+  });
 });
