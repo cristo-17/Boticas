@@ -7,7 +7,6 @@ import { FieldComponent } from '../../shared/components/field/field';
 import { ErrorTraducido } from '../../core/interceptors/error.interceptor';
 import { ModoOperacion, Turno } from '../../core/models/usuario.model';
 import { AuthService } from '../../core/services/auth.service';
-import { environment } from '../../../environments/environment';
 
 const TURNOS: { valor: Turno; horas: string }[] = [
   { valor: 'Mañana', horas: '07:00–14:00' },
@@ -26,12 +25,6 @@ export class LoginScreen {
   private readonly router = inject(Router);
 
   readonly turnos = TURNOS;
-  // El hint de contraseñas de demo (login.html) es solo para desarrollo local. isDevMode()
-  // (Angular) NO sirve para esto -- verificado con `npm run build`: sigue devolviendo true
-  // incluso en la configuración "production" por defecto (docs/BITACORA.md [FE-009]).
-  // environment.production sí es confiable: fileReplacements (angular.json) lo intercambia
-  // en tiempo de build, el mismo mecanismo ya verificado que cambia apiUrl entre entornos.
-  readonly esDesarrollo = !environment.production;
 
   readonly form = new FormGroup({
     usuario: new FormControl('', { nonNullable: true, validators: Validators.required }),
