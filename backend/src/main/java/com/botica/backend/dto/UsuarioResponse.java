@@ -16,6 +16,18 @@ public record UsuarioResponse(
         String rol,
         String turno,
         String boticaNombre,
-        String boticaDireccion
+        String boticaDireccion,
+        String rolReal
 ) {
+    public UsuarioResponse(
+            Long id,
+            String nombre,
+            String usuario,
+            String rol,
+            String turno,
+            String boticaNombre,
+            String boticaDireccion
+    ) {
+        this(id, nombre, usuario, rol, turno, boticaNombre, boticaDireccion, rol);
+    }
 }
